@@ -6,7 +6,11 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "backup": "node scripts/backup.js create",
+    "backup:list": "node scripts/backup.js list",
+    "backup:check": "node scripts/backup.js check",
+    "backup:restore": "node scripts/backup.js restore"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

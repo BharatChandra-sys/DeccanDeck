@@ -6,46 +6,48 @@ import { githubRateLimit } from '../middleware/githubRateLimit.js';
 import {
   requireActiveProject,
   requireProjectMember,
-  requireProjectOwner,
+  requireRole,
 } from '../middleware/projectAccess.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 
 export const projectRoutes = Router();
 
-const ownerOfActiveProject = [requireProjectMember, requireProjectOwner, requireActiveProject];
+const withRole = (role) => [requireProjectMember, requireRole(role), requireActiveProject];
 
 projectRoutes.use(requireAuth);
 
 projectRoutes.post('/', projectController.createProject);
 projectRoutes.get('/', projectController.listProjects);
 projectRoutes.get('/:projectId', requireProjectMember, projectController.getProject);
-projectRoutes.patch('/:projectId', ownerOfActiveProject, projectController.updateProject);
-projectRoutes.post('/:projectId/archive', ownerOfActiveProject, projectController.archiveProject);
-projectRoutes.post('/:projectId/members', ownerOfActiveProject, projectController.addMember);
+projectRoutes.patch('/:projectId', withRole('admin'), projectController.updateProject);
+projectRoutes.post('/:projectId/archive', withRole('owner'), projectController.archiveProject);
+projectRoutes.post('/:projectId/members', withRole('admin'), projectController.addMember);
+projectRoutes.patch('/:projectId/members/:userId', withRole('admin'), projectController.changeRole);
 projectRoutes.delete(
   '/:projectId/members/:userId',
-  ownerOfActiveProject,
+  withRole('admin'),
   projectController.removeMember,
 );
+
+projectRoutes.get('/:projectId/activity', requireProjectMember, projectController.listActivity);
 
 projectRoutes.get('/:projectId/issues', requireProjectMember, issueController.listIssues);
 projectRoutes.post(
   '/:projectId/issues',
-  requireProjectMember,
-  requireActiveProject,
+  withRole('member'),
   issueController.createIssue,
 );
 
 projectRoutes.get('/:projectId/github', requireProjectMember, githubController.listRepos);
 projectRoutes.get(
   '/:projectId/github/issues',
-  ownerOfActiveProject,
+  withRole('admin'),
   githubRateLimit,
   githubController.previewIssues,
 );
 projectRoutes.post(
   '/:projectId/github/import',
-  ownerOfActiveProject,
+  withRole('admin'),
   githubRateLimit,
   githubController.importIssues,
 );
@@ -57,6 +59,6 @@ projectRoutes.post(
 );
 projectRoutes.delete(
   '/:projectId/github/repos/:repoId',
-  ownerOfActiveProject,
+  withRole('admin'),
   githubController.removeRepo,
 );

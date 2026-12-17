@@ -4,6 +4,7 @@ import { projectLinks } from '../../components/Sidebar.jsx';
 import { buttonClass, ErrorMessage, Loading } from '../../components/ui.jsx';
 import { useGithubUpdates } from '../github/githubQueries.js';
 import { useProject } from './projectQueries.js';
+import { canActAs } from './roles.js';
 
 const tabClass = ({ isActive }) =>
   `-mb-px shrink-0 border-b-2 py-3 text-sm font-medium ${
@@ -41,7 +42,7 @@ export function ProjectLayout() {
         <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
           {project.name}
         </h1>
-        {!project.archivedAt && !isReporting && (
+        {canActAs(project, 'member') && !isReporting && (
           <Link to={`/projects/${project.id}/issues/new`} className={buttonClass()}>
             <Icon name="plus" className="size-4" />
             Report issue

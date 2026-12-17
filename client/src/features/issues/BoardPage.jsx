@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { Avatar, cardClass, ErrorMessage, Modal, QueryState } from '../../components/ui.jsx';
 import { formatDate } from '../../services/format.js';
+import { canActAs } from '../projects/roles.js';
 import { isOverdue, PriorityIcon, STATUSES, StatusIcon } from './issueLabels.jsx';
 import { availableMoves } from './issueMoves.js';
 import { useIssues, useMoveIssue } from './issueQueries.js';
@@ -165,9 +166,9 @@ export function BoardPage() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        {project.archivedAt
-          ? 'This project is archived, so issues stay where they are.'
-          : 'Drag a card to its next step, or use the buttons on it. You can only make moves your role allows.'}
+        {canActAs(project, 'member')
+          ? 'Drag a card to its next step, or use the buttons on it. You can only make moves your role allows.'
+          : 'You can look at the board, but not move issues on it.'}
       </p>
       <ErrorMessage error={moveIssue.error} />
       <div className="relative -mx-5 flex snap-x scroll-px-5 items-start gap-3 overflow-x-auto px-5 pb-4 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">

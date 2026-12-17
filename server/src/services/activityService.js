@@ -1,0 +1,75 @@
+import { ActivityLog } from '../models/ActivityLog.js';
+import { User } from '../models/User.js';
+import { paginationResult } from '../utils/pagination.js';
+
+const toPerson = (user) => (user ? { id: String(user._id), name: user.name } : null);
+
+// issue is null for changes to the project itself.
+export async function recordActivity(entries, { project, userId, requestId }, issue, session) {
+  await ActivityLog.create(
+    entries.map((entry) => ({
+      ...entry,
+      project: project._id,
+      issue: issue?._id ?? null,
+      actor: userId,
+      requestId,
+    })),
+    { session, ordered: true },
+  );
+}
+
+const PEOPLE_IN = {
+  ASSIGNEE_CHANGED: ['from', 'to'],
+  MEMBER_ADDED: ['member'],
+  MEMBER_REMOVED: ['member'],
+  MEMBER_ROLE_CHANGED: ['member'],
+};
+
+async function nameThePeople(logs) {
+  const idsIn = (log) => (PEOPLE_IN[log.action] ?? []).map((field) => log.changes[field]);
+  const ids = logs.flatMap(idsIn).filter(Boolean);
+  const users = await User.find({ _id: { $in: ids } }).select('name');
+  const people = new Map(users.map((user) => [user.id, toPerson(user)]));
+  for (const log of logs) {
+    for (const field of PEOPLE_IN[log.action] ?? []) {
+      log.changes[field] = people.get(String(log.changes[field])) ?? null;
+    }
+  }
+}
+
+async function listLogs(filter, query) {
+  const [logs, total] = await Promise.all([
+    ActivityLog.find(filter)
+      .sort({ createdAt: -1, _id: -1 })
+      .skip((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .populate('actor', 'name')
+      .populate('issue', 'title')
+      .lean(),
+    ActivityLog.countDocuments(filter),
+  ]);
+  await nameThePeople(logs);
+  return {
+    activity: logs.map((log) => ({
+      id: String(log._id),
+      action: log.action,
+      actor: toPerson(log.actor),
+      issue: log.issue ? { id: String(log.issue._id), title: log.issue.title } : null,
+      changes: log.changes,
+      createdAt: log.createdAt,
+    })),
+    pagination: paginationResult(query, total),
+  };
+}
+
+export const listIssueActivity = (issue, query) => listLogs({ issue: issue._id }, query);
+
+export const listProjectActivity = (project, { about, actor, ...query }) =>
+  listLogs(
+    {
+      project: project._id,
+      ...(actor && { actor }),
+      ...(about && { issue: about === 'issues' ? { $ne: null } : null }),
+    },
+    query,
+  );

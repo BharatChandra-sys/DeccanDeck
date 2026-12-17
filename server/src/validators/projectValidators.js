@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { paginationFields } from './commonValidators.js';
+import { ASSIGNABLE_ROLES } from '../services/permissions.js';
+import { objectIdSchema, paginationFields } from './commonValidators.js';
 
 const name = z.string().trim().min(3).max(100);
 const description = z.string().trim().max(1000);
@@ -20,4 +21,13 @@ export const listProjectsSchema = z.strictObject({
 
 export const addMemberSchema = z.strictObject({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+  role: z.enum(ASSIGNABLE_ROLES).default('member'),
+});
+
+export const changeRoleSchema = z.strictObject({ role: z.enum(ASSIGNABLE_ROLES) });
+
+export const listProjectActivitySchema = z.strictObject({
+  ...paginationFields,
+  about: z.enum(['issues', 'project']).optional(),
+  actor: objectIdSchema.optional(),
 });

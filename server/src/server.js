@@ -2,9 +2,11 @@ import { app } from './app.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
+import { startBackupSchedule } from './services/backupSchedule.js';
 
 const RETRY_DELAY_MS = 5000;
 const SHUTDOWN_TIMEOUT_MS = 10000;
+const REQUEST_TIMEOUT_MS = 30000;
 let shuttingDown = false;
 
 async function connectWithRetry() {
@@ -27,18 +29,35 @@ const server = app.listen(env.PORT, (err) => {
   logger.info({ port: env.PORT }, 'Server listening');
 });
 
+server.requestTimeout = REQUEST_TIMEOUT_MS;
+
 connectWithRetry();
 
-function shutdown(signal) {
-  if (shuttingDown) return;
-  shuttingDown = true;
-  logger.info({ signal }, 'Shutting down');
-  setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS).unref();
-  server.close(async () => {
-    await disconnectDatabase();
-    process.exit(0);
+if (env.BACKUP_DIR) {
+  startBackupSchedule({
+    directory: env.BACKUP_DIR,
+    keep: env.BACKUP_KEEP,
+    everyHours: env.BACKUP_EVERY_HOURS,
   });
 }
 
-process.on('SIGINT', shutdown);
-process.on('SIGTERM', shutdown);
+function shutdown(reason, exitCode = 0) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  logger.info({ reason }, 'Shutting down');
+  setTimeout(() => process.exit(1), SHUTDOWN_TIMEOUT_MS).unref();
+  server.close(async () => {
+    await disconnectDatabase();
+    process.exit(exitCode);
+  });
+}
+
+for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => shutdown(signal));
+
+// After an unexpected error the state cannot be trusted, so finish open requests and stop.
+for (const event of ['uncaughtException', 'unhandledRejection']) {
+  process.on(event, (err) => {
+    logger.fatal({ err }, 'Unexpected error, stopping');
+    shutdown(event, 1);
+  });
+}

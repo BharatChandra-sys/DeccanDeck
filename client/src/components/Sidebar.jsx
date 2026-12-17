@@ -13,6 +13,7 @@ export const projectLinks = (projectId) => [
   { to: `/projects/${projectId}`, label: 'Overview', icon: 'overview', end: true },
   { to: `/projects/${projectId}/issues`, label: 'Issues', icon: 'issues' },
   { to: `/projects/${projectId}/board`, label: 'Board', icon: 'board' },
+  { to: `/projects/${projectId}/activity`, label: 'Activity', icon: 'clock' },
   { to: `/projects/${projectId}/github`, label: 'GitHub', icon: 'download' },
   { to: `/projects/${projectId}/settings`, label: 'Members and settings', icon: 'members' },
 ];

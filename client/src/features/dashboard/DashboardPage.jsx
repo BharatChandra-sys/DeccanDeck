@@ -5,6 +5,7 @@ import { buttonClass, cardClass, EmptyState, QueryState } from '../../components
 import { api } from '../../services/api.js';
 import { LEVELS, StatusIcon, STATUSES } from '../issues/issueLabels.jsx';
 import { useIssues } from '../issues/issueQueries.js';
+import { canActAs } from '../projects/roles.js';
 import { IssueRow } from '../issues/IssueRow.jsx';
 
 const STATUS_FILL = {
@@ -127,7 +128,7 @@ export function DashboardPage() {
           {total === 0 ? (
             <EmptyState title="Nothing has been reported yet">
               <p>Once issues come in, this page shows how many are open, critical or yours.</p>
-              {!project.archivedAt && (
+              {canActAs(project, 'member') && (
                 <Link to={`${issuesPath}/new`} className={buttonClass('secondary')}>
                   Report the first issue
                 </Link>

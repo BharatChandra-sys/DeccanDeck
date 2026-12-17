@@ -1,18 +1,19 @@
 import { AppError } from '../utils/AppError.js';
+import { hasRole } from './permissions.js';
 
-const isOwner = ({ project, userId }) => project.owner.equals(userId);
+const isManager = ({ project, userId }) => hasRole(project, userId, 'admin');
 const isAssignee = ({ issue, userId }) => Boolean(issue.assignee?.equals(userId));
 const isReporter = ({ issue, userId }) => issue.reporter.equals(userId);
 
 const anyMember = () => true;
-const ownerOrAssignee = (context) => isOwner(context) || isAssignee(context);
-const ownerOrReporter = (context) => isOwner(context) || isReporter(context);
+const managerOrAssignee = (context) => isManager(context) || isAssignee(context);
+const managerOrReporter = (context) => isManager(context) || isReporter(context);
 
 const TRANSITIONS = {
   REPORTED: { TRIAGED: anyMember },
-  TRIAGED: { IN_PROGRESS: ownerOrAssignee },
-  IN_PROGRESS: { RESOLVED: ownerOrAssignee },
-  RESOLVED: { CLOSED: ownerOrReporter, IN_PROGRESS: ownerOrReporter },
+  TRIAGED: { IN_PROGRESS: managerOrAssignee },
+  IN_PROGRESS: { RESOLVED: managerOrAssignee },
+  RESOLVED: { CLOSED: managerOrReporter, IN_PROGRESS: managerOrReporter },
   CLOSED: {},
 };
 

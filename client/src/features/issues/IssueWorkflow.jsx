@@ -7,9 +7,9 @@ import { useIssueAction } from './issueQueries.js';
 import { ReasonForm } from './ReasonForm.jsx';
 
 const WAITING_FOR = {
-  TRIAGED: 'Waiting for the assignee or project owner to start work.',
-  IN_PROGRESS: 'The assignee or project owner can mark this as resolved.',
-  RESOLVED: 'Waiting for the reporter or project owner to close or reopen it.',
+  TRIAGED: 'Waiting for the assignee, or an admin, to start work.',
+  IN_PROGRESS: 'The assignee, or an admin, can mark this as resolved.',
+  RESOLVED: 'Waiting for the reporter, or an admin, to close or reopen it.',
   CLOSED: 'This issue is closed and can no longer be edited.',
 };
 

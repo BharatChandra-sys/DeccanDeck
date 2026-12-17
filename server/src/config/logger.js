@@ -1,4 +1,5 @@
 import pino from 'pino';
+import { dailyLogFile } from '../utils/dailyLogFile.js';
 import { env } from './env.js';
 
 export const loggerOptions = {
@@ -14,4 +15,11 @@ export const loggerOptions = {
   },
 };
 
-export const logger = pino(loggerOptions);
+const logFile = () =>
+  pino.multistream(
+    [process.stdout, dailyLogFile({ directory: env.LOG_DIR, keepDays: env.LOG_KEEP_DAYS })].map(
+      (stream) => ({ stream, level: env.LOG_LEVEL }),
+    ),
+  );
+
+export const logger = env.LOG_DIR ? pino(loggerOptions, logFile()) : pino(loggerOptions);

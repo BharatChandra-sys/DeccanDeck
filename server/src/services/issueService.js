@@ -1,10 +1,9 @@
 import mongoose from 'mongoose';
-import { ActivityLog } from '../models/ActivityLog.js';
 import { FINISHED_STATUSES, Issue, LEVELS } from '../models/Issue.js';
 import { Project } from '../models/Project.js';
-import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { paginationResult } from '../utils/pagination.js';
+import { recordActivity } from './activityService.js';
 import { assertTransitionAllowed, isReopening } from './issueWorkflow.js';
 
 const PEOPLE = [
@@ -56,28 +55,15 @@ function toPublicIssue(issue) {
 
 const issueNotFound = () => new AppError(404, 'ISSUE_NOT_FOUND', 'Issue not found.');
 
-export async function recordActivity(entries, { project, userId, requestId }, issue, session) {
-  await ActivityLog.create(
-    entries.map((entry) => ({
-      ...entry,
-      project: project._id,
-      issue: issue._id,
-      actor: userId,
-      requestId,
-    })),
-    { session, ordered: true },
-  );
-}
-
 // Writing to the project makes this conflict with a simultaneous removal of the assignee.
 export async function reserveAssignee(projectId, assignee, session) {
   const result = await Project.updateOne(
-    { _id: projectId, members: assignee },
+    { _id: projectId, members: assignee, viewers: { $ne: assignee } },
     { $set: { updatedAt: new Date() } },
     { session },
   );
   if (result.matchedCount === 0) {
-    throw new AppError(400, 'ASSIGNEE_NOT_MEMBER', 'The assignee must be a project member.');
+    throw new AppError(400, 'ASSIGNEE_NOT_MEMBER', 'The assignee must be a project member who can work on issues.');
   }
 }
 
@@ -229,39 +215,4 @@ export async function unassignOpenIssues(context, memberId, session) {
   for (const issue of issues) {
     await recordActivity([{ action: 'ASSIGNEE_CHANGED', changes }], context, issue, session);
   }
-}
-
-export async function listActivity(issue, query) {
-  const filter = { issue: issue._id };
-  const [logs, total] = await Promise.all([
-    ActivityLog.find(filter)
-      .sort({ createdAt: -1, _id: -1 })
-      .skip((query.page - 1) * query.limit)
-      .limit(query.limit)
-      .populate('actor', 'name')
-      .lean(),
-    ActivityLog.countDocuments(filter),
-  ]);
-
-  const assigneeLogs = logs.filter((log) => log.action === 'ASSIGNEE_CHANGED');
-  const userIds = assigneeLogs.flatMap(({ changes }) => [changes.from, changes.to]).filter(Boolean);
-  const users = await User.find({ _id: { $in: userIds } }).select('name');
-  const people = new Map(users.map((user) => [user.id, toPerson(user)]));
-  for (const log of assigneeLogs) {
-    log.changes = {
-      from: people.get(String(log.changes.from)) ?? null,
-      to: people.get(String(log.changes.to)) ?? null,
-    };
-  }
-
-  return {
-    activity: logs.map((log) => ({
-      id: String(log._id),
-      action: log.action,
-      actor: toPerson(log.actor),
-      changes: log.changes,
-      createdAt: log.createdAt,
-    })),
-    pagination: paginationResult(query, total),
-  };
 }

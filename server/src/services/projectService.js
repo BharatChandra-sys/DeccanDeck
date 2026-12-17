@@ -3,9 +3,9 @@ import { Project } from '../models/Project.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { paginationResult } from '../utils/pagination.js';
+import { recordActivity } from './activityService.js';
 import { unassignOpenIssues } from './issueService.js';
-
-const roleOf = (project, userId) => (project.owner.equals(userId) ? 'owner' : 'member');
+import { assertCanManage, roleOf } from './permissions.js';
 
 function toSummary(project, userId) {
   return {
@@ -27,8 +27,18 @@ export async function getProjectForMember(projectId, userId) {
   return project;
 }
 
-export async function createProject(userId, { name, description }) {
-  const project = await Project.create({ name, description, owner: userId, members: [userId] });
+// Saves a project change and its activity record together, or not at all.
+async function saveProject(context, action, changes, alsoDo) {
+  await mongoose.connection.transaction(async (session) => {
+    await context.project.save({ session });
+    await alsoDo?.(session);
+    await recordActivity([{ action, changes }], context, null, session);
+  });
+}
+
+export async function createProject({ userId, requestId }, { name, description }) {
+  const project = new Project({ name, description, owner: userId, members: [userId] });
+  await saveProject({ project, userId, requestId }, 'PROJECT_CREATED');
   return toSummary(project, userId);
 }
 
@@ -58,20 +68,38 @@ export async function getProjectDetails(project, userId) {
   return { ...toSummary(project, userId), members };
 }
 
-export async function updateProject(project, userId, { name, description }) {
-  if (name !== undefined) project.name = name;
-  if (description !== undefined) project.description = description;
-  await project.save();
+export async function updateProject(context, input) {
+  const { project, userId } = context;
+  project.set(input);
+  const fields = ['name', 'description'].filter((field) => project.isModified(field));
+  if (fields.length > 0) await saveProject(context, 'PROJECT_UPDATED', { fields });
   return toSummary(project, userId);
 }
 
-export async function archiveProject(project, userId) {
+export async function archiveProject(context) {
+  const { project, userId } = context;
   project.archivedAt = new Date();
-  await project.save();
+  await saveProject(context, 'PROJECT_ARCHIVED');
   return toSummary(project, userId);
 }
 
-export async function addMember(project, userId, { email }) {
+const LIST_FOR = { admin: 'admins', viewer: 'viewers' };
+
+function setRole(project, memberId, role) {
+  project.admins.pull(memberId);
+  project.viewers.pull(memberId);
+  if (LIST_FOR[role]) project[LIST_FOR[role]].push(memberId);
+}
+
+function findMember(project, memberId) {
+  const member = project.members.find((id) => id.equals(memberId));
+  if (!member) throw new AppError(404, 'MEMBER_NOT_FOUND', 'This user is not a project member.');
+  return { member, role: roleOf(project, memberId) };
+}
+
+export async function addMember(context, { email, role }) {
+  const { project, userId } = context;
+  assertCanManage(project, userId, role);
   const user = await User.findOne({ email });
   if (!user) {
     throw new AppError(404, 'USER_NOT_FOUND', 'No registered user has this email address.');
@@ -80,21 +108,39 @@ export async function addMember(project, userId, { email }) {
     throw new AppError(409, 'ALREADY_MEMBER', 'This user is already a project member.');
   }
   project.members.push(user.id);
-  await project.save();
+  setRole(project, user.id, role);
+  await saveProject(context, 'MEMBER_ADDED', { member: user._id, role });
   return getProjectDetails(project, userId);
 }
 
-export async function removeMember(project, userId, memberId, requestId) {
+export async function changeRole(context, memberId, role) {
+  const { project, userId } = context;
+  const { member, role: from } = findMember(project, memberId);
+  if (from === 'owner') {
+    throw new AppError(409, 'OWNER_ROLE_FIXED', "The project owner's role cannot be changed.");
+  }
+  assertCanManage(project, userId, from, role);
+  if (from !== role) {
+    setRole(project, memberId, role);
+    // A viewer cannot work on issues, so nothing may stay assigned to them.
+    await saveProject(context, 'MEMBER_ROLE_CHANGED', { member, from, to: role }, (session) =>
+      role === 'viewer' ? unassignOpenIssues(context, memberId, session) : null,
+    );
+  }
+  return getProjectDetails(project, userId);
+}
+
+export async function removeMember(context, memberId) {
+  const { project, userId } = context;
   if (project.owner.equals(memberId)) {
     throw new AppError(409, 'OWNER_NOT_REMOVABLE', 'The project owner cannot be removed.');
   }
-  if (!project.members.some((id) => id.equals(memberId))) {
-    throw new AppError(404, 'MEMBER_NOT_FOUND', 'This user is not a project member.');
-  }
-  await mongoose.connection.transaction(async (session) => {
-    project.members.pull(memberId);
-    await project.save({ session });
-    await unassignOpenIssues({ project, userId, requestId }, memberId, session);
-  });
+  const { member, role } = findMember(project, memberId);
+  assertCanManage(project, userId, role);
+  project.members.pull(memberId);
+  setRole(project, memberId, null);
+  await saveProject(context, 'MEMBER_REMOVED', { member }, (session) =>
+    unassignOpenIssues(context, memberId, session),
+  );
   return getProjectDetails(project, userId);
 }

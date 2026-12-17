@@ -1,6 +1,5 @@
 import { Avatar, Button, ErrorMessage, Field, QueryState, TimeAgo } from '../../components/ui.jsx';
-import { formatDate } from '../../services/format.js';
-import { LEVELS, STATUSES } from './issueLabels.jsx';
+import { actorName, describeActivity } from './describeActivity.js';
 import { useAddComment, useIssueFeed } from './issueQueries.js';
 
 function MoreButton({ query, children }) {
@@ -74,39 +73,6 @@ export function Comments({ issue, readOnly }) {
   );
 }
 
-const person = (value) => value?.name ?? 'nobody';
-const date = (value) => (value ? formatDate(value) : 'none');
-const between = (text) => ({ from, to }) => `${text} from ${LEVELS[from]} to ${LEVELS[to]}`;
-
-const FIELD_NAMES = { title: 'title', description: 'details' };
-const fieldNames = (fields) => fields.map((field) => FIELD_NAMES[field]).join(' and ');
-const actorName = (actor, action) =>
-  actor?.name ?? (action.startsWith('GITHUB_') ? 'GitHub' : 'Someone');
-
-const DESCRIBE = {
-  ISSUE_CREATED: () => 'reported this issue',
-  TITLE_CHANGED: ({ from, to }) => `renamed it from "${from}" to "${to}"`,
-  DESCRIPTION_CHANGED: () => 'edited the details',
-  SEVERITY_CHANGED: between('changed severity'),
-  PRIORITY_CHANGED: between('changed priority'),
-  ASSIGNEE_CHANGED: ({ from, to }) =>
-    to ? `assigned it to ${person(to)}` : `unassigned ${person(from)}`,
-  DUE_DATE_CHANGED: ({ from, to }) => `changed the due date from ${date(from)} to ${date(to)}`,
-  STATUS_CHANGED: ({ from, to }) => `moved it from ${STATUSES[from]} to ${STATUSES[to]}`,
-  ISSUE_REOPENED: () => 'reopened it',
-  ISSUE_ARCHIVED: () => 'archived it',
-  ISSUE_IMPORTED: ({ repo, number }) => `imported this from ${repo} #${number}`,
-  GITHUB_UPDATED: ({ applied, kept }) =>
-    [
-      applied.length > 0 && `updated the ${fieldNames(applied)}`,
-      kept.length > 0 && `has a new ${fieldNames(kept)}, but your edited version was kept`,
-    ]
-      .filter(Boolean)
-      .join(', and '),
-  GITHUB_CLOSED: () => 'shows this issue as closed',
-  GITHUB_REOPENED: () => 'shows this issue as open again',
-};
-
 export function Activity({ issue }) {
   const activity = useIssueFeed('activity', issue.id);
   return (
@@ -118,19 +84,19 @@ export function Activity({ issue }) {
             <ol className="space-y-4 border-l border-line pl-4">
               {pages
                 .flatMap((page) => page.activity)
-                .map(({ id, action, actor, changes, createdAt }) => (
-                  <li key={id} className="text-sm">
+                .map((log) => (
+                  <li key={log.id} className="text-sm">
                     <p className="wrap-anywhere">
-                      <span className="font-medium">{actorName(actor, action)}</span>{' '}
-                      {DESCRIBE[action]?.(changes) ?? 'made a change'}
+                      <span className="font-medium">{actorName(log)}</span>{' '}
+                      {describeActivity(log)}
                     </p>
-                    {changes?.reason && (
+                    {log.changes?.reason && (
                       <p className="mt-1 whitespace-pre-wrap wrap-anywhere text-muted">
-                        {changes.reason}
+                        {log.changes.reason}
                       </p>
                     )}
                     <span className="text-muted">
-                      <TimeAgo value={createdAt} />
+                      <TimeAgo value={log.createdAt} />
                     </span>
                   </li>
                 ))}

@@ -5,7 +5,15 @@ const { ObjectId, Mixed } = mongoose.Schema.Types;
 const activityLogSchema = new mongoose.Schema(
   {
     project: { type: ObjectId, ref: 'Project', required: true },
-    issue: { type: ObjectId, ref: 'Issue', required: true },
+    // Empty for changes to the project itself, such as adding a member.
+    issue: {
+      type: ObjectId,
+      ref: 'Issue',
+      default: null,
+      required() {
+        return !/^(PROJECT|MEMBER)_/.test(this.action);
+      },
+    },
     // Changes that came from GitHub have no DeccanDesk user behind them.
     actor: {
       type: ObjectId,
@@ -23,5 +31,6 @@ const activityLogSchema = new mongoose.Schema(
 );
 
 activityLogSchema.index({ issue: 1, createdAt: -1 });
+activityLogSchema.index({ project: 1, createdAt: -1 });
 
 export const ActivityLog = mongoose.model('ActivityLog', activityLogSchema);

@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import { GithubRepo } from '../models/GithubRepo.js';
 import { Issue } from '../models/Issue.js';
 import { AppError } from '../utils/AppError.js';
+import { recordActivity } from './activityService.js';
 import {
   CHANGES_PAGE_SIZE,
   listChangedIssues,
@@ -10,7 +11,7 @@ import {
   PAGE_SIZE,
   searchOpenIssues,
 } from './githubClient.js';
-import { recordActivity, reserveAssignee } from './issueService.js';
+import { reserveAssignee } from './issueService.js';
 
 const MAX_REPOS = 5;
 const MAX_CHANGE_PAGES = 3;

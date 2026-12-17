@@ -1,3 +1,4 @@
+import { listIssueActivity } from '../services/activityService.js';
 import * as issueService from '../services/issueService.js';
 import {
   archiveIssueSchema,
@@ -42,5 +43,5 @@ export async function archiveIssue(req, res) {
 
 export async function listActivity(req, res) {
   const query = listActivitySchema.parse(req.query);
-  res.json({ success: true, data: await issueService.listActivity(req.issue, query) });
+  res.json({ success: true, data: await listIssueActivity(req.issue, query) });
 }

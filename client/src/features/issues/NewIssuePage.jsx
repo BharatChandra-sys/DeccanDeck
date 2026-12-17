@@ -1,5 +1,6 @@
 import { Navigate, useNavigate, useOutletContext } from 'react-router';
 import { Button, cardClass, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
+import { assignableMembers, canActAs } from '../projects/roles.js';
 import { LEVELS, options } from './issueLabels.jsx';
 import { useCreateIssue } from './issueQueries.js';
 
@@ -9,7 +10,7 @@ export function NewIssuePage() {
   const createIssue = useCreateIssue(project.id);
   const errorFor = (field) => fieldError(createIssue.error, field);
 
-  if (project.archivedAt) return <Navigate to={`/projects/${project.id}/issues`} replace />;
+  if (!canActAs(project, 'member')) return <Navigate to={`/projects/${project.id}/issues`} replace />;
 
   const submit = (event) => {
     event.preventDefault();
@@ -62,7 +63,7 @@ export function NewIssuePage() {
         </Field>
         <Field label="Assignee" name="assignee" as="select" error={errorFor('assignee')}>
           <option value="">Unassigned</option>
-          {project.members.map((member) => (
+          {assignableMembers(project).map((member) => (
             <option key={member.id} value={member.id}>
               {member.name}
             </option>

@@ -11,6 +11,7 @@ import {
   QueryState,
 } from '../../components/ui.jsx';
 import { Icon } from '../../components/Icon.jsx';
+import { ROLES } from './roles.js';
 import { useCreateProject, useProjects } from './projectQueries.js';
 
 function NewProjectForm({ onCancel }) {
@@ -124,7 +125,7 @@ export function ProjectsPage() {
                           <Icon name="members" className="size-4" />
                           {project.memberCount} {project.memberCount === 1 ? 'person' : 'people'}
                         </span>
-                        {project.role === 'owner' ? 'You own this' : 'Member'}
+                        {ROLES[project.role]}
                       </span>
                     </Link>
                   </li>

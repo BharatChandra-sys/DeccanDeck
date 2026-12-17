@@ -13,6 +13,7 @@ import {
   TimeAgo,
 } from '../../components/ui.jsx';
 import { notify } from '../../services/notifications.js';
+import { assignableMembers, canActAs } from '../projects/roles.js';
 import { LEVELS, options } from '../issues/issueLabels.jsx';
 import {
   useGithubRepos,
@@ -148,7 +149,7 @@ function Results({ project, search, setSearch }) {
                 <div>
                   <Field label="Assign to" name="assignee" as="select">
                     <option value="">Nobody yet</option>
-                    {project.members.map((member) => (
+                    {assignableMembers(project).map((member) => (
                       <option key={member.id} value={member.id}>
                         {member.name}
                       </option>
@@ -316,7 +317,7 @@ function Following({ project, canManage }) {
 
 export function GithubPage() {
   const { project } = useOutletContext();
-  const canManage = project.role === 'owner' && !project.archivedAt;
+  const canManage = canActAs(project, 'admin');
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
       {canManage ? (
@@ -325,7 +326,7 @@ export function GithubPage() {
         <p className={`${cardClass} p-6 text-sm text-muted`}>
           {project.archivedAt
             ? 'This project is archived, so nothing more can be imported.'
-            : 'Only the project owner can import issues. You can still see which repositories this project follows.'}
+            : 'Only the project owner or an admin can import issues. You can still see which repositories this project follows.'}
         </p>
       )}
       <Following project={project} canManage={canManage} />

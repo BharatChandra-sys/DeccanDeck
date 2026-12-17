@@ -14,6 +14,7 @@ import {
 } from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
 import { formatDate } from '../../services/format.js';
+import { assignableMembers, canActAs } from '../projects/roles.js';
 import { Activity, Comments } from './IssueFeeds.jsx';
 import { IssueDescription } from './IssueDescription.jsx';
 import { isOverdue, LEVELS, options, PriorityIcon, StatusBadge } from './issueLabels.jsx';
@@ -126,7 +127,7 @@ function Properties({ issue, project, canEdit, canArchive }) {
       >
         <option value="">Unassigned</option>
         {isFormerMember && <option value={issue.assignee.id}>{issue.assignee.name}</option>}
-        {project.members.map((member) => (
+        {assignableMembers(project).map((member) => (
           <option key={member.id} value={member.id}>
             {member.name}
           </option>
@@ -172,7 +173,7 @@ function Properties({ issue, project, canEdit, canArchive }) {
 
 function IssueDetails({ issue, project, me }) {
   const [isEditing, setIsEditing] = useState(false);
-  const readOnly = Boolean(project.archivedAt || issue.archivedAt);
+  const readOnly = !canActAs(project, 'member') || Boolean(issue.archivedAt);
   const canEdit = !readOnly && issue.status !== 'CLOSED';
 
   return (
@@ -230,7 +231,7 @@ function IssueDetails({ issue, project, me }) {
           issue={issue}
           project={project}
           canEdit={canEdit}
-          canArchive={!readOnly && project.role === 'owner'}
+          canArchive={!readOnly && canActAs(project, 'admin')}
         />
         <div className={`${cardClass} p-5`}>
           <Activity issue={issue} />

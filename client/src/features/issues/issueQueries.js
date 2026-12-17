@@ -37,6 +37,7 @@ export function useCreateIssue(projectId) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issues', projectId] });
       queryClient.invalidateQueries({ queryKey: ['dashboard', projectId] });
+      queryClient.invalidateQueries({ queryKey: ['activity', 'project', projectId] });
     },
   });
 }
@@ -50,6 +51,7 @@ export function useIssueAction(issue, send, success) {
     onError: () => queryClient.invalidateQueries({ queryKey: ['issue', issue.id] }),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['activity', issue.id] });
+      queryClient.invalidateQueries({ queryKey: ['activity', 'project', issue.projectId] });
       queryClient.invalidateQueries({ queryKey: ['comments', issue.id] });
       queryClient.invalidateQueries({ queryKey: ['issues', issue.projectId] });
       queryClient.invalidateQueries({ queryKey: ['dashboard', issue.projectId] });
@@ -74,6 +76,7 @@ export function useMoveIssue(projectId) {
           ['dashboard', projectId],
           ['issue', issue.id],
           ['activity', issue.id],
+          ['activity', 'project', projectId],
         ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),
   });
