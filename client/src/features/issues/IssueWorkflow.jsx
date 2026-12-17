@@ -59,8 +59,10 @@ function Steps({ status }) {
 
 export function IssueWorkflow({ issue, project, me, readOnly }) {
   const [asking, setAsking] = useState(null);
-  const transition = useIssueAction(issue, (input) =>
-    api.post(`/issues/${issue.id}/transitions`, input),
+  const transition = useIssueAction(
+    issue,
+    (input) => api.post(`/issues/${issue.id}/transitions`, input),
+    'Status updated',
   );
   const moves = readOnly ? [] : availableMoves(issue, project, me);
 

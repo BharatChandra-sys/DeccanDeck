@@ -18,14 +18,16 @@ export function useCreateProject() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input) => api.post('/projects', input),
+    meta: { success: 'Project created' },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projects'] }),
   });
 }
 
-export function useProjectAction(projectId, send) {
+export function useProjectAction(projectId, send, success) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: send,
+    meta: { success },
     onSettled: () =>
       Promise.all(
         [['projects'], ['project', projectId], ['issues', projectId], ['issue'], ['activity']].map(

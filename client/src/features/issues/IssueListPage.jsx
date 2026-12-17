@@ -1,7 +1,16 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
-import { Button, buttonClass, inputClass, Pagination, QueryState } from '../../components/ui.jsx';
-import { formatDate, formatDateTime } from '../../services/format.js';
+import {
+  Avatar,
+  Button,
+  buttonClass,
+  EmptyState,
+  inputClass,
+  Pagination,
+  QueryState,
+  TimeAgo,
+} from '../../components/ui.jsx';
+import { formatDate } from '../../services/format.js';
 import {
   isOverdue,
   Level,
@@ -15,10 +24,13 @@ import { useIssues } from './issueQueries.js';
 const STATES = { open: 'Open', finished: 'Finished', all: 'All' };
 
 const EMPTY = {
-  open: 'No open issues.',
-  finished: 'No finished issues yet.',
-  all: 'Nothing has been reported yet.',
+  open: ['No open issues', 'There is nothing left to fix. New reports will show up here.'],
+  finished: ['No finished issues yet', 'Issues move here once they are resolved or closed.'],
+  all: ['Nothing has been reported yet', 'Found a bug? Report it so the team can see it.'],
 };
+
+const isTyping = ({ tagName, isContentEditable }) =>
+  isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName);
 
 const SORTS = {
   '-createdAt': 'Newest first',
@@ -43,6 +55,17 @@ function Filter({ label, name, params, onChange, placeholder, children }) {
 
 function SearchBox({ value, onSearch }) {
   const [text, setText] = useState(value);
+  const input = useRef(null);
+  useEffect(() => {
+    const focusSearch = (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isTyping(event.target)) return;
+      event.preventDefault();
+      input.current.focus();
+    };
+    document.addEventListener('keydown', focusSearch);
+    return () => document.removeEventListener('keydown', focusSearch);
+  }, []);
   useEffect(() => setText(value), [value]);
   useEffect(() => {
     if (text.trim() === value) return undefined;
@@ -50,15 +73,27 @@ function SearchBox({ value, onSearch }) {
     return () => clearTimeout(timer);
   }, [text, value, onSearch]);
   return (
-    <input
-      type="search"
-      aria-label="Search by title"
-      placeholder="Search by title"
-      maxLength={120}
-      className={`${inputClass} sm:max-w-sm`}
-      value={text}
-      onChange={(event) => setText(event.target.value)}
-    />
+    <div className="relative w-full sm:max-w-sm">
+      <input
+        ref={input}
+        type="search"
+        aria-label="Search by title"
+        aria-keyshortcuts="/"
+        placeholder="Search by title"
+        maxLength={120}
+        className={`peer ${inputClass}`}
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+      />
+      {!text && (
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-sm border border-line px-1.5 text-xs text-muted peer-focus:hidden md:block"
+        >
+          /
+        </kbd>
+      )}
+    </div>
   );
 }
 
@@ -102,7 +137,7 @@ function IssueRow({ issue }) {
         <span className="min-w-0">
           <span className="font-medium wrap-anywhere group-hover:underline">{issue.title}</span>
           <span className="mt-1 block text-sm text-muted">
-            Reported by {issue.reporter?.name}, {formatDateTime(issue.createdAt)}
+            Reported by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
             <DueDate issue={issue} />
           </span>
         </span>
@@ -113,7 +148,10 @@ function IssueRow({ issue }) {
           <span className="text-muted md:sr-only">Priority </span>
           <Level value={issue.priority} />
         </span>
-        <span className="truncate text-sm text-muted">{issue.assignee?.name ?? 'Unassigned'}</span>
+        <span className="flex min-w-0 items-center gap-2 text-sm text-muted">
+          {issue.assignee && <Avatar name={issue.assignee.name} />}
+          <span className="truncate">{issue.assignee?.name ?? 'Unassigned'}</span>
+        </span>
       </Link>
     </li>
   );
@@ -213,14 +251,14 @@ export function IssueListPage() {
               )}
             </div>
             {items.length === 0 ? (
-              <div className="space-y-4 border-y border-line py-10 text-muted">
-                <p>{isFiltered ? 'No issues match these filters.' : EMPTY[state]}</p>
+              <EmptyState title={isFiltered ? 'No issues match these filters' : EMPTY[state][0]}>
+                <p>{isFiltered ? 'Try fewer filters or a different word.' : EMPTY[state][1]}</p>
                 {isFiltered && (
                   <Button variant="secondary" onClick={clearFilters}>
                     Clear filters
                   </Button>
                 )}
-              </div>
+              </EmptyState>
             ) : (
               <ul className="divide-y divide-line border-y border-line">
                 {items.map((issue) => (

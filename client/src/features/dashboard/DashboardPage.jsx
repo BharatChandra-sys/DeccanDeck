@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useOutletContext } from 'react-router';
-import { QueryState } from '../../components/ui.jsx';
+import { buttonClass, EmptyState, QueryState } from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
 import { LEVELS, STATUSES } from '../issues/issueLabels.jsx';
 
@@ -65,14 +65,14 @@ export function DashboardPage() {
             ))}
           </dl>
           {total === 0 ? (
-            <p className="border-y border-line py-10 text-muted">
-              Nothing has been reported yet.{' '}
+            <EmptyState title="Nothing has been reported yet">
+              <p>Once issues come in, this page shows how many are open, critical or yours.</p>
               {!project.archivedAt && (
-                <Link to={`${issuesPath}/new`} className="text-accent underline">
+                <Link to={`${issuesPath}/new`} className={buttonClass()}>
                   Report the first issue
                 </Link>
               )}
-            </p>
+            </EmptyState>
           ) : (
             <div className="grid gap-12 md:grid-cols-2 md:gap-16">
               <Breakdown

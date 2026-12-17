@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import {
   Button,
+  EmptyState,
   ErrorMessage,
   Field,
   fieldError,
@@ -75,13 +76,23 @@ export function ProjectsPage() {
       <QueryState query={projects}>
         {({ projects: items, pagination }) => (
           <>
-            {items.length === 0 ? (
-              <p className="border-y border-line py-10 text-muted">
-                {archived
-                  ? 'No archived projects.'
-                  : 'You are not in any project yet. Create one, or ask a project owner to add you.'}
-              </p>
-            ) : (
+            {items.length === 0 && archived && (
+              <EmptyState title="No archived projects">
+                <p>Projects you archive are kept here so you can still read them.</p>
+              </EmptyState>
+            )}
+            {items.length === 0 && !archived && !isCreating && (
+              <EmptyState title="You are not in any project yet">
+                <p>
+                  A project holds the issues for one app or team. Create your own, or ask a project
+                  owner to add you using the email you signed up with.
+                </p>
+                <Button variant="secondary" onClick={() => setIsCreating(true)}>
+                  Create your first project
+                </Button>
+              </EmptyState>
+            )}
+            {items.length > 0 && (
               <ul className="divide-y divide-line border-y border-line">
                 {items.map((project) => (
                   <li key={project.id}>

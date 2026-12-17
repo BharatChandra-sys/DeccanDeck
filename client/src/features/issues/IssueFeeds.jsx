@@ -1,5 +1,5 @@
-import { Button, ErrorMessage, Field, QueryState } from '../../components/ui.jsx';
-import { formatDate, formatDateTime } from '../../services/format.js';
+import { Avatar, Button, ErrorMessage, Field, QueryState, TimeAgo } from '../../components/ui.jsx';
+import { formatDate } from '../../services/format.js';
 import { LEVELS, STATUSES } from './issueLabels.jsx';
 import { useAddComment, useIssueFeed } from './issueQueries.js';
 
@@ -34,17 +34,25 @@ export function Comments({ issue, readOnly }) {
           const items = pages.flatMap((page) => page.comments);
           return (
             <div className="mt-4 space-y-6">
-              {items.length === 0 && <p className="text-sm text-muted">No comments yet.</p>}
+              {items.length === 0 && (
+                <p className="text-sm text-muted">
+                  No comments yet.
+                  {!readOnly && ' Add what you have tried, or ask the reporter for more details.'}
+                </p>
+              )}
               <ul className="space-y-6">
                 {items.map((comment) => (
-                  <li key={comment.id}>
-                    <p className="text-sm">
-                      <span className="font-medium">{comment.author.name}</span>{' '}
-                      <time dateTime={comment.createdAt} className="text-muted">
-                        {formatDateTime(comment.createdAt)}
-                      </time>
-                    </p>
-                    <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{comment.content}</p>
+                  <li key={comment.id} className="flex gap-3">
+                    <Avatar name={comment.author.name} />
+                    <div className="min-w-0 pt-1">
+                      <p className="text-sm">
+                        <span className="font-medium">{comment.author.name}</span>{' '}
+                        <span className="text-muted">
+                          <TimeAgo value={comment.createdAt} />
+                        </span>
+                      </p>
+                      <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{comment.content}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -106,9 +114,9 @@ export function Activity({ issue }) {
                         {changes.reason}
                       </p>
                     )}
-                    <time dateTime={createdAt} className="text-muted">
-                      {formatDateTime(createdAt)}
-                    </time>
+                    <span className="text-muted">
+                      <TimeAgo value={createdAt} />
+                    </span>
                   </li>
                 ))}
             </ol>

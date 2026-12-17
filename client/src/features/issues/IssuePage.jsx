@@ -7,16 +7,17 @@ import {
   Field,
   fieldError,
   QueryState,
+  TimeAgo,
 } from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
-import { formatDate, formatDateTime } from '../../services/format.js';
+import { formatDate } from '../../services/format.js';
 import { Activity, Comments } from './IssueFeeds.jsx';
 import { isOverdue, LEVELS, options } from './issueLabels.jsx';
 import { useIssue, useIssueAction } from './issueQueries.js';
 import { IssueWorkflow } from './IssueWorkflow.jsx';
 
 const useUpdateIssue = (issue) =>
-  useIssueAction(issue, (changes) => api.patch(`/issues/${issue.id}`, changes));
+  useIssueAction(issue, (changes) => api.patch(`/issues/${issue.id}`, changes), 'Changes saved');
 
 function EditText({ issue, onDone }) {
   const update = useUpdateIssue(issue);
@@ -62,7 +63,11 @@ function EditText({ issue, onDone }) {
 
 function Properties({ issue, project, canEdit, canArchive }) {
   const update = useUpdateIssue(issue);
-  const archive = useIssueAction(issue, (input) => api.post(`/issues/${issue.id}/archive`, input));
+  const archive = useIssueAction(
+    issue,
+    (input) => api.post(`/issues/${issue.id}/archive`, input),
+    'Issue archived',
+  );
   const isBusy = update.isPending || archive.isPending;
   const isFormerMember =
     issue.assignee && !project.members.some((member) => member.id === issue.assignee.id);
@@ -155,7 +160,7 @@ function IssueDetails({ issue, project, me }) {
               )}
             </div>
             <p className="mt-2 text-sm text-muted">
-              Reported by {issue.reporter?.name}, {formatDateTime(issue.createdAt)}
+              Reported by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
             </p>
             {isOverdue(issue) && (
               <p className="mt-2 text-sm font-medium text-danger">

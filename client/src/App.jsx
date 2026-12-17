@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router';
 import { AppLayout } from './components/AppLayout.jsx';
+import { Notification } from './components/Notification.jsx';
 import { AuthPage } from './features/auth/AuthPage.jsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.jsx';
 import { IssueListPage } from './features/issues/IssueListPage.jsx';
@@ -22,20 +23,23 @@ function NotFound() {
 
 export function App() {
   return (
-    <Routes>
-      <Route path="/login" element={<AuthPage key="login" mode="login" />} />
-      <Route path="/register" element={<AuthPage key="register" mode="register" />} />
-      <Route element={<AppLayout />}>
-        <Route index element={<ProjectsPage />} />
-        <Route path="/projects/:projectId" element={<ProjectLayout />}>
-          <Route index element={<DashboardPage />} />
-          <Route path="issues" element={<IssueListPage />} />
-          <Route path="issues/new" element={<NewIssuePage />} />
-          <Route path="issues/:issueId" element={<IssuePage />} />
-          <Route path="settings" element={<ProjectSettingsPage />} />
+    <>
+      <Notification />
+      <Routes>
+        <Route path="/login" element={<AuthPage key="login" mode="login" />} />
+        <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route element={<AppLayout />}>
+          <Route index element={<ProjectsPage />} />
+          <Route path="/projects/:projectId" element={<ProjectLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="issues" element={<IssueListPage />} />
+            <Route path="issues/new" element={<NewIssuePage />} />
+            <Route path="issues/:issueId" element={<IssuePage />} />
+            <Route path="settings" element={<ProjectSettingsPage />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
         </Route>
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+      </Routes>
+    </>
   );
 }

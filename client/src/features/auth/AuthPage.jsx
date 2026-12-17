@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { Button, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
 import { useMe, useSignIn } from './authQueries.js';
@@ -14,6 +15,30 @@ const MODES = {
     other: { text: 'Already registered?', link: 'Log in', to: '/login' },
   },
 };
+
+function PasswordField(props) {
+  const [isVisible, setIsVisible] = useState(false);
+  return (
+    <Field
+      label="Password"
+      name="password"
+      type={isVisible ? 'text' : 'password'}
+      autoCapitalize="none"
+      spellCheck={false}
+      suffix={
+        <button
+          type="button"
+          aria-label={isVisible ? 'Hide password' : 'Show password'}
+          onClick={() => setIsVisible(!isVisible)}
+          className="absolute inset-y-0 right-0 px-3 text-sm font-medium text-muted hover:text-ink"
+        >
+          {isVisible ? 'Hide' : 'Show'}
+        </button>
+      }
+      {...props}
+    />
+  );
+}
 
 export function AuthPage({ mode }) {
   const { title, action, other } = MODES[mode];
@@ -53,10 +78,7 @@ export function AuthPage({ mode }) {
           required
           error={fieldError(signIn.error, 'email')}
         />
-        <Field
-          label="Password"
-          name="password"
-          type="password"
+        <PasswordField
           autoComplete={isRegistering ? 'new-password' : 'current-password'}
           required
           minLength={isRegistering ? 8 : undefined}

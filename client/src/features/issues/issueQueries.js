@@ -33,6 +33,7 @@ export function useCreateIssue(projectId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input) => api.post(`/projects/${projectId}/issues`, input),
+    meta: { success: 'Issue reported' },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['issues', projectId] });
       queryClient.invalidateQueries({ queryKey: ['dashboard', projectId] });
@@ -40,10 +41,11 @@ export function useCreateIssue(projectId) {
   });
 }
 
-export function useIssueAction(issue, send) {
+export function useIssueAction(issue, send, success) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input) => send({ ...input, version: issue.version }),
+    meta: { success },
     onSuccess: ({ issue: updated }) => queryClient.setQueryData(['issue', issue.id], updated),
     onError: () => queryClient.invalidateQueries({ queryKey: ['issue', issue.id] }),
     onSettled: () => {
@@ -59,6 +61,7 @@ export function useAddComment(issueId) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (content) => api.post(`/issues/${issueId}/comments`, { content }),
+    meta: { success: 'Comment posted' },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['comments', issueId] }),
   });
 }

@@ -1,12 +1,20 @@
 import { useNavigate, useOutletContext } from 'react-router';
-import { Button, ConfirmButton, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
+import { Avatar, Button, ConfirmButton, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
 import { useProjectAction } from './projectQueries.js';
 
 function Members({ project, canManage }) {
   const path = `/projects/${project.id}/members`;
-  const addMember = useProjectAction(project.id, (email) => api.post(path, { email }));
-  const removeMember = useProjectAction(project.id, (userId) => api.delete(`${path}/${userId}`));
+  const addMember = useProjectAction(
+    project.id,
+    (email) => api.post(path, { email }),
+    'Member added',
+  );
+  const removeMember = useProjectAction(
+    project.id,
+    (userId) => api.delete(`${path}/${userId}`),
+    'Member removed',
+  );
 
   const add = (event) => {
     event.preventDefault();
@@ -20,9 +28,12 @@ function Members({ project, canManage }) {
       <ul className="mt-4 divide-y divide-line border-y border-line">
         {project.members.map((member) => (
           <li key={member.id} className="flex items-center justify-between gap-4 py-3">
-            <div className="min-w-0">
-              <p className="font-medium">{member.name}</p>
-              <p className="truncate text-sm text-muted">{member.email}</p>
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar name={member.name} />
+              <div className="min-w-0">
+                <p className="font-medium wrap-anywhere">{member.name}</p>
+                <p className="truncate text-sm text-muted">{member.email}</p>
+              </div>
             </div>
             {member.role === 'owner' ? (
               <span className="text-sm text-muted">Owner</span>
@@ -69,8 +80,16 @@ function Members({ project, canManage }) {
 function Details({ project }) {
   const navigate = useNavigate();
   const path = `/projects/${project.id}`;
-  const update = useProjectAction(project.id, (changes) => api.patch(path, changes));
-  const archive = useProjectAction(project.id, () => api.post(`${path}/archive`));
+  const update = useProjectAction(
+    project.id,
+    (changes) => api.patch(path, changes),
+    'Changes saved',
+  );
+  const archive = useProjectAction(
+    project.id,
+    () => api.post(`${path}/archive`),
+    'Project archived',
+  );
 
   const save = (event) => {
     event.preventDefault();
@@ -100,16 +119,9 @@ function Details({ project }) {
           error={fieldError(update.error, 'description')}
         />
         <ErrorMessage error={update.error} />
-        <div className="flex items-center gap-4">
-          <Button type="submit" disabled={update.isPending}>
-            Save changes
-          </Button>
-          {update.isSuccess && (
-            <span role="status" className="text-sm text-muted">
-              Saved
-            </span>
-          )}
-        </div>
+        <Button type="submit" disabled={update.isPending}>
+          Save changes
+        </Button>
       </form>
       <div className="mt-10 border-t border-line pt-6">
         <p className="mb-4 text-sm text-muted">

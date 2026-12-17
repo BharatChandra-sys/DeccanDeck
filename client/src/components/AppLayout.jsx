@@ -1,6 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router';
 import { useMe, useSignOut } from '../features/auth/authQueries.js';
-import { ErrorMessage, Loading } from './ui.jsx';
+import { Avatar, ErrorMessage, Loading } from './ui.jsx';
 
 export function AppLayout() {
   const location = useLocation();
@@ -28,7 +28,10 @@ export function AppLayout() {
             DeccanDesk
           </Link>
           <div className="flex min-w-0 items-center gap-4 text-sm">
-            <span className="truncate text-muted">{me.data.name}</span>
+            <span className="flex min-w-0 items-center gap-2">
+              <Avatar name={me.data.name} />
+              <span className="truncate text-muted">{me.data.name}</span>
+            </span>
             <button
               type="button"
               onClick={() => signOut.mutate()}

@@ -50,7 +50,7 @@ They send real HTTP requests to the app and use a real but temporary MongoDB. Mo
 
 It has no automated tests in this repo. On 17 December 2026 the whole app was run in Chrome by a script with three users: register, create a project, add a member, report and move issues, comment, hit an editing conflict, search and filter, open lists from the dashboard, log out and back in, and archive. Everything worked. It was also checked at phone width in dark mode.
 
-The same run was repeated in production mode against a real MongoDB Atlas cluster, and everything worked there too. It used a temporary database that was deleted afterwards.
+An earlier run, from before the Open and Finished tabs were added, was repeated in production mode against a real MongoDB Atlas cluster, and everything worked there too. It used a temporary database that was deleted afterwards.
 
 ## Not tested yet
 

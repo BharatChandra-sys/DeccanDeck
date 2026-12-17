@@ -1,4 +1,5 @@
-import { useId, useRef } from 'react';
+import { useEffect, useId, useReducer, useRef } from 'react';
+import { formatDateTime, formatTimeAgo } from '../services/format.js';
 
 const VARIANTS = {
   primary: 'bg-accent text-on-accent hover:opacity-90',
@@ -54,7 +55,7 @@ export function ConfirmButton({ title, message, confirmLabel, onConfirm, ...prop
   );
 }
 
-export function Field({ label, hint, as: Control = 'input', error, ...props }) {
+export function Field({ label, hint, as: Control = 'input', error, suffix, ...props }) {
   const id = useId();
   const note = error ?? hint;
   return (
@@ -62,13 +63,16 @@ export function Field({ label, hint, as: Control = 'input', error, ...props }) {
       <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
         {label}
       </label>
-      <Control
-        id={id}
-        className={inputClass}
-        aria-invalid={Boolean(error)}
-        aria-describedby={note ? `${id}-note` : undefined}
-        {...props}
-      />
+      <div className="relative">
+        <Control
+          id={id}
+          className={suffix ? `${inputClass} pr-18` : inputClass}
+          aria-invalid={Boolean(error)}
+          aria-describedby={note ? `${id}-note` : undefined}
+          {...props}
+        />
+        {suffix}
+      </div>
       {note && (
         <p id={`${id}-note`} className={`mt-1.5 text-sm ${error ? 'text-danger' : 'text-muted'}`}>
           {note}
@@ -95,6 +99,45 @@ export function ErrorMessage({ error, onRetry }) {
           Try again
         </button>
       )}
+    </div>
+  );
+}
+
+export function TimeAgo({ value }) {
+  const [, refresh] = useReducer((count) => count + 1, 0);
+  useEffect(() => {
+    const timer = setInterval(refresh, 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <time dateTime={value} title={formatDateTime(value)}>
+      {formatTimeAgo(value)}
+    </time>
+  );
+}
+
+const initials = (name = '') => {
+  const words = name.trim().split(/\s+/);
+  const picked = words.length > 1 ? [words[0], words.at(-1)] : words;
+  return picked.map((word) => [...word][0] ?? '').join('').toUpperCase();
+};
+
+export function Avatar({ name }) {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-semibold text-ink"
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+export function EmptyState({ title, children }) {
+  return (
+    <div className="space-y-4 border-y border-line py-10">
+      <h2 className="font-semibold">{title}</h2>
+      <div className="max-w-prose space-y-4 text-sm text-muted">{children}</div>
     </div>
   );
 }
