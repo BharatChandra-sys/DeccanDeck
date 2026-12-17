@@ -4,7 +4,7 @@ import { useMe, useSignIn } from './authQueries.js';
 
 const MODES = {
   login: {
-    title: 'Log in to TraceDesk',
+    title: 'Log in to DeccanDesk',
     action: 'Log in',
     other: { text: 'New here?', link: 'Create an account', to: '/register' },
   },

@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
-export const AUTH_COOKIE = 'tracedesk_token';
+export const AUTH_COOKIE = 'deccandesk_token';
 
 const TOKEN_LIFETIME_SECONDS = 60 * 60;
 

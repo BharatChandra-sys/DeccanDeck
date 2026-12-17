@@ -14,7 +14,7 @@ async function request(method, path, body) {
     response = await fetch(`/api${path}`, {
       method,
       headers: {
-        'X-Requested-With': 'TraceDesk',
+        'X-Requested-With': 'DeccanDesk',
         ...(body && { 'Content-Type': 'application/json' }),
       },
       body: body && JSON.stringify(body),

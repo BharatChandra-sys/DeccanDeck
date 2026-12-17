@@ -13,7 +13,7 @@ export async function createTestUser(name) {
     request(app)
       [method](`/api${path}`)
       .set('Cookie', `${AUTH_COOKIE}=${token}`)
-      .set('X-Requested-With', 'TraceDesk')
+      .set('X-Requested-With', 'DeccanDesk')
       .send(body);
 
   return {

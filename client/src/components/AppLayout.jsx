@@ -25,7 +25,7 @@ export function AppLayout() {
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
           <Link to="/" className="font-semibold tracking-tight">
-            TraceDesk
+            DeccanDesk
           </Link>
           <div className="flex min-w-0 items-center gap-4 text-sm">
             <span className="truncate text-muted">{me.data.name}</span>

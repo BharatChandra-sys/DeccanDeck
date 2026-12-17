@@ -9,7 +9,7 @@ import { startTestDatabase, stopTestDatabase } from './helpers/testDatabase.js';
 const alice = { name: 'Alice', email: 'alice@example.com', password: 'correct-horse-1' };
 
 const post = (path, body) =>
-  request(app).post(`/api/auth/${path}`).set('X-Requested-With', 'TraceDesk').send(body);
+  request(app).post(`/api/auth/${path}`).set('X-Requested-With', 'DeccanDesk').send(body);
 
 const getMe = (token) => {
   const req = request(app).get('/api/auth/me');
@@ -69,7 +69,7 @@ describe('sessions', () => {
     const { email, password } = alice;
     const login = await agent
       .post('/api/auth/login')
-      .set('X-Requested-With', 'TraceDesk')
+      .set('X-Requested-With', 'DeccanDesk')
       .send({ email, password });
     expect(login.status).toBe(200);
 
@@ -77,7 +77,7 @@ describe('sessions', () => {
     expect(me.status).toBe(200);
     expect(me.body.data.user.email).toBe(email);
 
-    await agent.post('/api/auth/logout').set('X-Requested-With', 'TraceDesk');
+    await agent.post('/api/auth/logout').set('X-Requested-With', 'DeccanDesk');
     expect((await agent.get('/api/auth/me')).status).toBe(401);
   });
 
@@ -106,7 +106,7 @@ describe('sessions', () => {
 
     const create = await request(app)
       .post('/api/projects')
-      .set('X-Requested-With', 'TraceDesk')
+      .set('X-Requested-With', 'DeccanDesk')
       .set('Cookie', `${AUTH_COOKIE}=${token}`)
       .send({ name: 'Should not exist' });
     expect(create.status).toBe(401);
@@ -116,7 +116,7 @@ describe('sessions', () => {
     const token = tokenFrom(await post('register', alice));
     const logout = await request(app)
       .post('/api/auth/logout')
-      .set('X-Requested-With', 'TraceDesk')
+      .set('X-Requested-With', 'DeccanDesk')
       .set('Cookie', `${AUTH_COOKIE}=${token}`);
     expect(logout.status).toBe(200);
     expect((await getMe(token)).status).toBe(401);

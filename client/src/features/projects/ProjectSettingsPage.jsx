@@ -56,7 +56,7 @@ function Members({ project, canManage }) {
             name="email"
             type="email"
             required
-            hint="They need a TraceDesk account first."
+            hint="They need a DeccanDesk account first."
             error={fieldError(addMember.error, 'email')}
           />
           <ErrorMessage error={addMember.error} />
