@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import * as commentController from '../controllers/commentController.js';
 import * as issueController from '../controllers/issueController.js';
 import { requireIssueMember } from '../middleware/issueAccess.js';
 import { requireActiveProject, requireProjectOwner } from '../middleware/projectAccess.js';
@@ -20,3 +21,5 @@ issueRoutes.post(
   issueController.archiveIssue,
 );
 issueRoutes.get('/:issueId/activity', requireIssueMember, issueController.listActivity);
+issueRoutes.post('/:issueId/comments', memberOfActiveProject, commentController.createComment);
+issueRoutes.get('/:issueId/comments', requireIssueMember, commentController.listComments);
