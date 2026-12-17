@@ -17,7 +17,13 @@ export function IssueRow({ issue }) {
         <span className="min-w-0 flex-1">
           <span className="font-medium wrap-anywhere group-hover:underline">{issue.title}</span>
           <span className="mt-0.5 block text-sm text-muted">
-            Reported by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
+            {issue.github
+              ? `${issue.github.repo} #${issue.github.number}, added`
+              : `Reported by ${issue.reporter?.name},`}{' '}
+            <TimeAgo value={issue.createdAt} />
+            {issue.github?.state === 'closed' && (
+              <span className="font-medium text-warn">. Closed on GitHub</span>
+            )}
             {issue.dueDate && (
               <span className={overdue ? 'font-medium text-danger' : ''}>
                 {overdue ? '. Overdue, was due ' : '. Due '}

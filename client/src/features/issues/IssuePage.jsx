@@ -15,12 +15,40 @@ import {
 import { api } from '../../services/api.js';
 import { formatDate } from '../../services/format.js';
 import { Activity, Comments } from './IssueFeeds.jsx';
+import { IssueDescription } from './IssueDescription.jsx';
 import { isOverdue, LEVELS, options, PriorityIcon, StatusBadge } from './issueLabels.jsx';
 import { useIssue, useIssueAction } from './issueQueries.js';
 import { IssueWorkflow } from './IssueWorkflow.jsx';
 
 const useUpdateIssue = (issue) =>
   useIssueAction(issue, (changes) => api.patch(`/issues/${issue.id}`, changes), 'Changes saved');
+
+function GithubSource({ issue }) {
+  const { repo, number, author, state, url } = issue.github;
+  return (
+    <div className="mt-4 space-y-2 rounded-md bg-raised px-4 py-3 text-sm">
+      <p className="wrap-anywhere">
+        Imported from{' '}
+        <a
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 font-medium text-accent underline"
+        >
+          {repo} #{number}
+          <Icon name="external" className="size-4" />
+          <span className="sr-only">(opens in a new tab)</span>
+        </a>
+        {author && `, reported there by ${author}`}
+      </p>
+      {state === 'closed' && (
+        <p className="font-medium text-warn">
+          This was closed on GitHub. Check whether your team still needs to work on it.
+        </p>
+      )}
+    </div>
+  );
+}
 
 function EditText({ issue, onDone }) {
   const update = useUpdateIssue(issue);
@@ -180,15 +208,18 @@ function IssueDetails({ issue, project, me }) {
                 )}
               </div>
               <p className="mt-3 text-sm text-muted">
-                Reported by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
+                {issue.github ? 'Added' : 'Reported'} by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
               </p>
+              {issue.github && <GithubSource issue={issue} />}
               {issue.archivedAt && <p className="mt-2 text-sm text-warn">This issue is archived.</p>}
-              <p className="mt-6 max-w-prose whitespace-pre-wrap wrap-anywhere">
-                {issue.description || <span className="text-muted">No details were given.</span>}
-              </p>
             </div>
           )}
           <IssueWorkflow issue={issue} project={project} me={me} readOnly={readOnly} />
+          {!isEditing && (
+            <section aria-label="Details" className="border-t border-line pt-6">
+              <IssueDescription text={issue.description} />
+            </section>
+          )}
         </div>
         <div className={`${cardClass} p-5 sm:p-6`}>
           <Comments issue={issue} readOnly={readOnly} />

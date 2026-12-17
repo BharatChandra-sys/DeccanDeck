@@ -78,6 +78,11 @@ const person = (value) => value?.name ?? 'nobody';
 const date = (value) => (value ? formatDate(value) : 'none');
 const between = (text) => ({ from, to }) => `${text} from ${LEVELS[from]} to ${LEVELS[to]}`;
 
+const FIELD_NAMES = { title: 'title', description: 'details' };
+const fieldNames = (fields) => fields.map((field) => FIELD_NAMES[field]).join(' and ');
+const actorName = (actor, action) =>
+  actor?.name ?? (action.startsWith('GITHUB_') ? 'GitHub' : 'Someone');
+
 const DESCRIBE = {
   ISSUE_CREATED: () => 'reported this issue',
   TITLE_CHANGED: ({ from, to }) => `renamed it from "${from}" to "${to}"`,
@@ -90,6 +95,16 @@ const DESCRIBE = {
   STATUS_CHANGED: ({ from, to }) => `moved it from ${STATUSES[from]} to ${STATUSES[to]}`,
   ISSUE_REOPENED: () => 'reopened it',
   ISSUE_ARCHIVED: () => 'archived it',
+  ISSUE_IMPORTED: ({ repo, number }) => `imported this from ${repo} #${number}`,
+  GITHUB_UPDATED: ({ applied, kept }) =>
+    [
+      applied.length > 0 && `updated the ${fieldNames(applied)}`,
+      kept.length > 0 && `has a new ${fieldNames(kept)}, but your edited version was kept`,
+    ]
+      .filter(Boolean)
+      .join(', and '),
+  GITHUB_CLOSED: () => 'shows this issue as closed',
+  GITHUB_REOPENED: () => 'shows this issue as open again',
 };
 
 export function Activity({ issue }) {
@@ -106,7 +121,7 @@ export function Activity({ issue }) {
                 .map(({ id, action, actor, changes, createdAt }) => (
                   <li key={id} className="text-sm">
                     <p className="wrap-anywhere">
-                      <span className="font-medium">{actor?.name ?? 'Someone'}</span>{' '}
+                      <span className="font-medium">{actorName(actor, action)}</span>{' '}
                       {DESCRIBE[action]?.(changes) ?? 'made a change'}
                     </p>
                     {changes?.reason && (

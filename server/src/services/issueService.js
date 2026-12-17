@@ -23,6 +23,17 @@ const FIELD_ACTIONS = {
 
 const toPerson = (user) => (user ? { id: String(user._id), name: user.name } : null);
 
+const toPublicSource = (github) =>
+  github
+    ? {
+        repo: github.repo,
+        number: github.number,
+        author: github.author,
+        state: github.state,
+        url: `https://github.com/${github.repo}/issues/${github.number}`,
+      }
+    : null;
+
 function toPublicIssue(issue) {
   return {
     id: String(issue._id),
@@ -37,6 +48,7 @@ function toPublicIssue(issue) {
     dueDate: issue.dueDate?.toISOString().slice(0, 10) ?? null,
     version: issue.version,
     archivedAt: issue.archivedAt,
+    github: toPublicSource(issue.github),
     createdAt: issue.createdAt,
     updatedAt: issue.updatedAt,
   };
@@ -44,7 +56,7 @@ function toPublicIssue(issue) {
 
 const issueNotFound = () => new AppError(404, 'ISSUE_NOT_FOUND', 'Issue not found.');
 
-async function recordActivity(entries, { project, userId, requestId }, issue, session) {
+export async function recordActivity(entries, { project, userId, requestId }, issue, session) {
   await ActivityLog.create(
     entries.map((entry) => ({
       ...entry,
@@ -58,7 +70,7 @@ async function recordActivity(entries, { project, userId, requestId }, issue, se
 }
 
 // Writing to the project makes this conflict with a simultaneous removal of the assignee.
-async function reserveAssignee(projectId, assignee, session) {
+export async function reserveAssignee(projectId, assignee, session) {
   const result = await Project.updateOne(
     { _id: projectId, members: assignee },
     { $set: { updatedAt: new Date() } },

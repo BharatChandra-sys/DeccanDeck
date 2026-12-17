@@ -3,6 +3,7 @@ import { AppLayout } from './components/AppLayout.jsx';
 import { Notification } from './components/Notification.jsx';
 import { AuthPage } from './features/auth/AuthPage.jsx';
 import { DashboardPage } from './features/dashboard/DashboardPage.jsx';
+import { GithubPage } from './features/github/GithubPage.jsx';
 import { BoardPage } from './features/issues/BoardPage.jsx';
 import { IssueListPage } from './features/issues/IssueListPage.jsx';
 import { IssuePage } from './features/issues/IssuePage.jsx';
@@ -37,6 +38,7 @@ export function App() {
             <Route path="issues/new" element={<NewIssuePage />} />
             <Route path="issues/:issueId" element={<IssuePage />} />
             <Route path="board" element={<BoardPage />} />
+            <Route path="github" element={<GithubPage />} />
             <Route path="settings" element={<ProjectSettingsPage />} />
           </Route>
           <Route path="*" element={<NotFound />} />

@@ -2,12 +2,18 @@ import { Link, NavLink, Outlet, useMatch, useOutletContext, useParams } from 're
 import { Icon } from '../../components/Icon.jsx';
 import { projectLinks } from '../../components/Sidebar.jsx';
 import { buttonClass, ErrorMessage, Loading } from '../../components/ui.jsx';
+import { useGithubUpdates } from '../github/githubQueries.js';
 import { useProject } from './projectQueries.js';
 
 const tabClass = ({ isActive }) =>
   `-mb-px shrink-0 border-b-2 py-3 text-sm font-medium ${
     isActive ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'
   }`;
+
+function GithubUpdates({ project }) {
+  useGithubUpdates(project);
+  return null;
+}
 
 export function ProjectLayout() {
   const { projectId } = useParams();
@@ -30,6 +36,7 @@ export function ProjectLayout() {
   const project = query.data;
   return (
     <>
+      <GithubUpdates project={project} />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
           {project.name}

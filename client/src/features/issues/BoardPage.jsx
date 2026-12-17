@@ -29,6 +29,14 @@ function BoardCard({ issue, moves, isDragging, isBusy, onMove, onDragStart, onDr
       >
         {issue.title}
       </Link>
+      {issue.github && (
+        <p className="mt-1 text-xs text-muted wrap-anywhere">
+          {issue.github.repo} #{issue.github.number}
+          {issue.github.state === 'closed' && (
+            <span className="font-medium text-warn">. Closed on GitHub</span>
+          )}
+        </p>
+      )}
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
         <span className="flex min-w-0 items-center gap-2">
           <PriorityIcon value={issue.priority} />
