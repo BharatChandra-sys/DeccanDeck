@@ -1,10 +1,13 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
+import { csrfProtection } from './middleware/csrfProtection.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestContext } from './middleware/requestContext.js';
 import { requireDatabase } from './middleware/requireDatabase.js';
+import { authRoutes } from './routes/authRoutes.js';
 import { healthRoutes } from './routes/healthRoutes.js';
 
 export const app = express();
@@ -15,10 +18,12 @@ app.use(requestContext);
 app.use(helmet());
 app.use(cors({ origin: env.CLIENT_URL, credentials: true, exposedHeaders: ['X-Request-Id'] }));
 app.use(express.json({ limit: '100kb' }));
+app.use(cookieParser());
 
 app.use('/health', healthRoutes);
 
-app.use('/api', requireDatabase);
+app.use('/api', csrfProtection, requireDatabase);
+app.use('/api/auth', authRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
