@@ -1,6 +1,9 @@
+import mongoose from 'mongoose';
 import { Project } from '../models/Project.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
+import { paginationResult } from '../utils/pagination.js';
+import { unassignOpenIssues } from './issueService.js';
 
 const roleOf = (project, userId) => (project.owner.equals(userId) ? 'owner' : 'member');
 
@@ -40,7 +43,7 @@ export async function listProjects(userId, { page, limit, archived }) {
   ]);
   return {
     projects: projects.map((project) => toSummary(project, userId)),
-    pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+    pagination: paginationResult({ page, limit }, total),
   };
 }
 
@@ -81,14 +84,17 @@ export async function addMember(project, userId, { email }) {
   return getProjectDetails(project, userId);
 }
 
-export async function removeMember(project, userId, memberId) {
+export async function removeMember(project, userId, memberId, requestId) {
   if (project.owner.equals(memberId)) {
     throw new AppError(409, 'OWNER_NOT_REMOVABLE', 'The project owner cannot be removed.');
   }
   if (!project.members.some((id) => id.equals(memberId))) {
     throw new AppError(404, 'MEMBER_NOT_FOUND', 'This user is not a project member.');
   }
-  project.members.pull(memberId);
-  await project.save();
+  await mongoose.connection.transaction(async (session) => {
+    project.members.pull(memberId);
+    await project.save({ session });
+    await unassignOpenIssues({ project, userId, requestId }, memberId, session);
+  });
   return getProjectDetails(project, userId);
 }

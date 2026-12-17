@@ -42,6 +42,11 @@ export async function addMember(req, res) {
 
 export async function removeMember(req, res) {
   const memberId = objectIdSchema.parse(req.params.userId);
-  const project = await projectService.removeMember(req.project, req.userId, memberId);
+  const project = await projectService.removeMember(
+    req.project,
+    req.userId,
+    memberId,
+    req.id,
+  );
   res.json({ success: true, data: { project } });
 }

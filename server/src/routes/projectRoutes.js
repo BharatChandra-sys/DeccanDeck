@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import * as issueController from '../controllers/issueController.js';
 import * as projectController from '../controllers/projectController.js';
 import {
   requireActiveProject,
@@ -23,4 +24,12 @@ projectRoutes.delete(
   '/:projectId/members/:userId',
   ownerOfActiveProject,
   projectController.removeMember,
+);
+
+projectRoutes.get('/:projectId/issues', requireProjectMember, issueController.listIssues);
+projectRoutes.post(
+  '/:projectId/issues',
+  requireProjectMember,
+  requireActiveProject,
+  issueController.createIssue,
 );
