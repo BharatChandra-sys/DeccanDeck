@@ -1,5 +1,5 @@
 import { Navigate, useNavigate, useOutletContext } from 'react-router';
-import { Button, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
+import { Button, cardClass, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
 import { LEVELS, options } from './issueLabels.jsx';
 import { useCreateIssue } from './issueQueries.js';
 
@@ -21,7 +21,7 @@ export function NewIssuePage() {
   };
 
   return (
-    <form onSubmit={submit} className="max-w-2xl space-y-6">
+    <form onSubmit={submit} className={`${cardClass} max-w-3xl space-y-6 p-5 sm:p-6`}>
       <h2 className="text-lg font-semibold">Report an issue</h2>
       <Field
         label="What is going wrong?"

@@ -57,6 +57,28 @@ export function useIssueAction(issue, send, success) {
   });
 }
 
+export function useMoveIssue(projectId) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ issue, status, reason }) =>
+      api.post(`/issues/${issue.id}/transitions`, {
+        status,
+        version: issue.version,
+        ...(reason && { reason }),
+      }),
+    meta: { success: 'Status updated' },
+    onSettled: (data, error, { issue }) =>
+      Promise.all(
+        [
+          ['issues', projectId],
+          ['dashboard', projectId],
+          ['issue', issue.id],
+          ['activity', issue.id],
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      ),
+  });
+}
+
 export function useAddComment(issueId) {
   const queryClient = useQueryClient();
   return useMutation({

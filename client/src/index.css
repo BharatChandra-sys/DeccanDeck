@@ -1,38 +1,38 @@
 @import 'tailwindcss';
 
 :root {
-  --canvas: #f6f7f5;
-  --surface: #ffffff;
-  --line: #d9ddd8;
-  --ink: #17201c;
-  --muted: #58645e;
-  --accent: #1d6b52;
-  --on-accent: #ffffff;
-  --accent-soft: #e1eee8;
-  --danger: #b3261e;
-  --danger-soft: #fbe9e7;
-  --warn: #8f5200;
+  color-scheme: light dark;
+  --canvas: light-dark(#f4f6f5, #0f1312);
+  --surface: light-dark(#ffffff, #171c1a);
+  --raised: light-dark(#eef2f0, #212826);
+  --line: light-dark(#dbe1de, #2d3532);
+  --ink: light-dark(#14201b, #e9eeeb);
+  --muted: light-dark(#55625c, #a0aca6);
+  --accent: light-dark(#17694f, #6cc7a3);
+  --on-accent: light-dark(#ffffff, #0c1f17);
+  --accent-soft: light-dark(#dcede5, #1d3a2e);
+  --danger: light-dark(#b3261e, #f28b82);
+  --danger-soft: light-dark(#fbe9e7, #3b2120);
+  --warn: light-dark(#8a4b00, #e8ac5c);
+  --reported: light-dark(#4f5b66, #a9b4be);
+  --triaged: light-dark(#1f5f9e, #82b7ea);
+  --progress: light-dark(#8a4b00, #e8ac5c);
+  --resolved: light-dark(#17694f, #6cc7a3);
+  --closed: light-dark(#65489b, #baa2e6);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #111614;
-    --surface: #191f1c;
-    --line: #323b36;
-    --ink: #e8ece9;
-    --muted: #9faaa4;
-    --accent: #6cc7a3;
-    --on-accent: #0c1f17;
-    --accent-soft: #1f3a2f;
-    --danger: #f28b82;
-    --danger-soft: #3b2120;
-    --warn: #e8ac5c;
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @theme inline {
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-raised: var(--raised);
   --color-line: var(--line);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
@@ -42,12 +42,14 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);
+  --color-reported: var(--reported);
+  --color-triaged: var(--triaged);
+  --color-progress: var(--progress);
+  --color-resolved: var(--resolved);
+  --color-closed: var(--closed);
 }
 
 @layer base {
-  html {
-    color-scheme: light dark;
-  }
   body {
     @apply bg-canvas text-ink antialiased;
   }

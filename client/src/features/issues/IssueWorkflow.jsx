@@ -1,30 +1,10 @@
 import { useState } from 'react';
-import { Button, ErrorMessage, Field } from '../../components/ui.jsx';
+import { Button, ErrorMessage } from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
 import { STATUSES } from './issueLabels.jsx';
+import { availableMoves } from './issueMoves.js';
 import { useIssueAction } from './issueQueries.js';
-
-// Decides which buttons to show. The server enforces the same rules.
-function availableMoves(issue, project, me) {
-  const isOwner = project.role === 'owner';
-  const canWork = isOwner || issue.assignee?.id === me.id;
-  const canReview = isOwner || issue.reporter?.id === me.id;
-  const moves = {
-    REPORTED: [{ status: 'TRIAGED', label: 'Mark as triaged' }],
-    TRIAGED: canWork ? [{ status: 'IN_PROGRESS', label: 'Start work' }] : [],
-    IN_PROGRESS: canWork
-      ? [{ status: 'RESOLVED', label: 'Mark as resolved', ask: 'What fixed it? (optional)' }]
-      : [],
-    RESOLVED: canReview
-      ? [
-          { status: 'CLOSED', label: 'Close issue' },
-          { status: 'IN_PROGRESS', label: 'Reopen', ask: 'Why is it being reopened?', required: true },
-        ]
-      : [],
-    CLOSED: [],
-  };
-  return moves[issue.status];
-}
+import { ReasonForm } from './ReasonForm.jsx';
 
 const WAITING_FOR = {
   TRIAGED: 'Waiting for the assignee or project owner to start work.',
@@ -64,7 +44,7 @@ export function IssueWorkflow({ issue, project, me, readOnly }) {
     (input) => api.post(`/issues/${issue.id}/transitions`, input),
     'Status updated',
   );
-  const moves = readOnly ? [] : availableMoves(issue, project, me);
+  const moves = availableMoves(issue, project, me);
 
   const move = (status, reason) =>
     transition.mutate(
@@ -72,35 +52,16 @@ export function IssueWorkflow({ issue, project, me, readOnly }) {
       { onSuccess: () => setAsking(null) },
     );
 
-  const submitReason = (event) => {
-    event.preventDefault();
-    move(asking.status, new FormData(event.currentTarget).get('reason').trim());
-  };
-
   return (
     <section aria-label="Status" className="space-y-5">
       <Steps status={issue.status} />
       {asking ? (
-        <form onSubmit={submitReason} className="max-w-xl space-y-4">
-          <Field
-            label={asking.ask}
-            name="reason"
-            as="textarea"
-            rows={3}
-            minLength={3}
-            maxLength={1000}
-            required={asking.required}
-            autoFocus
-          />
-          <div className="flex gap-3">
-            <Button type="submit" disabled={transition.isPending}>
-              {asking.label}
-            </Button>
-            <Button variant="secondary" onClick={() => setAsking(null)}>
-              Cancel
-            </Button>
-          </div>
-        </form>
+        <ReasonForm
+          move={asking}
+          isPending={transition.isPending}
+          onSubmit={(reason) => move(asking.status, reason)}
+          onCancel={() => setAsking(null)}
+        />
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           {moves.map((option, index) => (

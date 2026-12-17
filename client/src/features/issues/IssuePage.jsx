@@ -1,7 +1,10 @@
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router';
+import { Icon } from '../../components/Icon.jsx';
 import {
+  Avatar,
   Button,
+  cardClass,
   ConfirmButton,
   ErrorMessage,
   Field,
@@ -12,7 +15,7 @@ import {
 import { api } from '../../services/api.js';
 import { formatDate } from '../../services/format.js';
 import { Activity, Comments } from './IssueFeeds.jsx';
-import { isOverdue, LEVELS, options } from './issueLabels.jsx';
+import { isOverdue, LEVELS, options, PriorityIcon, StatusBadge } from './issueLabels.jsx';
 import { useIssue, useIssueAction } from './issueQueries.js';
 import { IssueWorkflow } from './IssueWorkflow.jsx';
 
@@ -85,7 +88,7 @@ function Properties({ issue, project, canEdit, canArchive }) {
   };
 
   return (
-    <section aria-label="Properties" className="space-y-5">
+    <section aria-label="Properties" className={`${cardClass} space-y-5 p-5`}>
       <Field
         label="Assignee"
         as="select"
@@ -145,45 +148,62 @@ function IssueDetails({ issue, project, me }) {
   const canEdit = !readOnly && issue.status !== 'CLOSED';
 
   return (
-    <article className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14">
-      <div className="min-w-0 space-y-10">
-        {isEditing && canEdit ? (
-          <EditText issue={issue} onDone={() => setIsEditing(false)} />
-        ) : (
-          <div>
-            <div className="flex items-start justify-between gap-4">
-              <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">{issue.title}</h2>
-              {canEdit && (
-                <Button variant="secondary" onClick={() => setIsEditing(true)}>
-                  Edit
-                </Button>
-              )}
-            </div>
-            <p className="mt-2 text-sm text-muted">
-              Reported by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
-            </p>
-            {isOverdue(issue) && (
-              <p className="mt-2 text-sm font-medium text-danger">
-                Overdue, was due {formatDate(issue.dueDate)}
+    <article className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="min-w-0 space-y-6">
+        <div className={`${cardClass} space-y-8 p-5 sm:p-6`}>
+          {isEditing && canEdit ? (
+            <EditText issue={issue} onDone={() => setIsEditing(false)} />
+          ) : (
+            <div>
+              <div className="flex items-start justify-between gap-4">
+                <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">{issue.title}</h2>
+                {canEdit && (
+                  <Button variant="secondary" onClick={() => setIsEditing(true)}>
+                    Edit
+                  </Button>
+                )}
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+                <StatusBadge status={issue.status} />
+                <span className="flex items-center gap-2">
+                  <PriorityIcon value={issue.priority} />
+                  {LEVELS[issue.priority]}
+                </span>
+                <span className="flex items-center gap-2">
+                  {issue.assignee && <Avatar name={issue.assignee.name} />}
+                  {issue.assignee?.name ?? 'Unassigned'}
+                </span>
+                {isOverdue(issue) && (
+                  <span className="font-medium text-danger">
+                    Overdue, was due {formatDate(issue.dueDate)}
+                  </span>
+                )}
+              </div>
+              <p className="mt-3 text-sm text-muted">
+                Reported by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
               </p>
-            )}
-            {issue.archivedAt && <p className="mt-2 text-sm text-warn">This issue is archived.</p>}
-            <p className="mt-6 max-w-prose whitespace-pre-wrap wrap-anywhere">
-              {issue.description || <span className="text-muted">No details were given.</span>}
-            </p>
-          </div>
-        )}
-        <IssueWorkflow issue={issue} project={project} me={me} readOnly={readOnly} />
-        <Comments issue={issue} readOnly={readOnly} />
+              {issue.archivedAt && <p className="mt-2 text-sm text-warn">This issue is archived.</p>}
+              <p className="mt-6 max-w-prose whitespace-pre-wrap wrap-anywhere">
+                {issue.description || <span className="text-muted">No details were given.</span>}
+              </p>
+            </div>
+          )}
+          <IssueWorkflow issue={issue} project={project} me={me} readOnly={readOnly} />
+        </div>
+        <div className={`${cardClass} p-5 sm:p-6`}>
+          <Comments issue={issue} readOnly={readOnly} />
+        </div>
       </div>
-      <aside className="space-y-10">
+      <aside className="space-y-6">
         <Properties
           issue={issue}
           project={project}
           canEdit={canEdit}
           canArchive={!readOnly && project.role === 'owner'}
         />
-        <Activity issue={issue} />
+        <div className={`${cardClass} p-5`}>
+          <Activity issue={issue} />
+        </div>
       </aside>
     </article>
   );
@@ -195,8 +215,9 @@ export function IssuePage() {
   const query = useIssue(issueId);
   return (
     <>
-      <p className="mb-6 text-sm">
-        <Link to={`/projects/${project.id}/issues`} className="text-muted underline">
+      <p className="mb-4 text-sm">
+        <Link to={`/projects/${project.id}/issues`} className="inline-flex min-h-8 items-center gap-1.5 font-medium text-muted hover:text-ink">
+          <Icon name="back" className="size-4" />
           Back to issues
         </Link>
       </p>

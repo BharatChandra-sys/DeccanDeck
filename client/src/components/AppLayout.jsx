@@ -1,13 +1,25 @@
-import { Link, Navigate, Outlet, useLocation } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Navigate, Outlet, useLocation } from 'react-router';
 import { useMe, useSignOut } from '../features/auth/authQueries.js';
-import { Avatar, ErrorMessage, Loading } from './ui.jsx';
+import { Icon } from './Icon.jsx';
+import { Brand, Sidebar } from './Sidebar.jsx';
+import { ErrorMessage, Loading } from './ui.jsx';
 
 export function AppLayout() {
   const location = useLocation();
   const me = useMe();
   const signOut = useSignOut();
+  const menu = useRef(null);
 
-  if (me.isPending) return <div className="px-5"><Loading /></div>;
+  useEffect(() => menu.current?.close(), [location.pathname]);
+
+  if (me.isPending) {
+    return (
+      <div className="mx-auto max-w-3xl px-5 py-10">
+        <Loading />
+      </div>
+    );
+  }
   if (me.isError) {
     return (
       <main className="mx-auto max-w-lg px-5 py-16">
@@ -20,33 +32,52 @@ export function AppLayout() {
     return <Navigate to="/login" state={{ from }} replace />;
   }
 
+  const sidebar = (
+    <Sidebar me={me.data} onSignOut={() => signOut.mutate()} isSigningOut={signOut.isPending} />
+  );
+
   return (
-    <>
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
-          <Link to="/" className="font-semibold tracking-tight">
-            DeccanDesk
-          </Link>
-          <div className="flex min-w-0 items-center gap-4 text-sm">
-            <span className="flex min-w-0 items-center gap-2">
-              <Avatar name={me.data.name} />
-              <span className="truncate text-muted">{me.data.name}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => signOut.mutate()}
-              disabled={signOut.isPending}
-              className="shrink-0 py-2 font-medium hover:underline"
-            >
-              Log out
-            </button>
-          </div>
-        </div>
+    <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <a
+        href="#content"
+        className="sr-only z-20 rounded-md bg-ink px-4 py-2 text-canvas focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
+      <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block">
+        {sidebar}
+      </aside>
+      <header className="flex items-center justify-between border-b border-line bg-surface px-5 py-3 lg:hidden">
+        <Brand />
+        <button
+          type="button"
+          aria-label="Open menu"
+          onClick={() => menu.current.showModal()}
+          className="-mr-2 flex size-10 items-center justify-center rounded-md hover:bg-raised"
+        >
+          <Icon name="menu" />
+        </button>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-8">
+      <dialog
+        ref={menu}
+        aria-label="Menu"
+        onClick={(event) => event.target === menu.current && menu.current.close()}
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line bg-surface text-ink backdrop:bg-black/50 lg:hidden"
+      >
+        <button
+          type="button"
+          aria-label="Close menu"
+          onClick={() => menu.current.close()}
+          className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-md text-muted hover:bg-raised"
+        >
+          <Icon name="close" />
+        </button>
+        {sidebar}
+      </dialog>
+      <main id="content" className="mx-auto w-full max-w-7xl px-5 py-6 lg:px-8 lg:py-8">
         <ErrorMessage error={signOut.error} />
         <Outlet context={{ me: me.data }} />
       </main>
-    </>
+    </div>
   );
 }

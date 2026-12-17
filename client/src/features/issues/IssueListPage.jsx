@@ -1,25 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useOutletContext, useSearchParams } from 'react-router';
+import { useOutletContext, useSearchParams } from 'react-router';
+import { Icon } from '../../components/Icon.jsx';
 import {
-  Avatar,
   Button,
-  buttonClass,
+  cardClass,
   EmptyState,
   inputClass,
   Pagination,
   QueryState,
-  TimeAgo,
 } from '../../components/ui.jsx';
-import { formatDate } from '../../services/format.js';
-import {
-  isOverdue,
-  Level,
-  LEVELS,
-  options,
-  STATUSES_BY_STATE,
-  StatusTrack,
-} from './issueLabels.jsx';
+import { LEVELS, options, STATUSES_BY_STATE } from './issueLabels.jsx';
 import { useIssues } from './issueQueries.js';
+import { IssueRow } from './IssueRow.jsx';
 
 const STATES = { open: 'Open', finished: 'Finished', all: 'All' };
 
@@ -28,6 +20,13 @@ const EMPTY = {
   finished: ['No finished issues yet', 'Issues move here once they are resolved or closed.'],
   all: ['Nothing has been reported yet', 'Found a bug? Report it so the team can see it.'],
 };
+
+const FILTERS = ['status', 'priority', 'severity', 'assignee', 'archived'];
+
+const toggleClass = (isOn) =>
+  `inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium ${
+    isOn ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-muted'
+  }`;
 
 const isTyping = ({ tagName, isContentEditable }) =>
   isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName);
@@ -43,7 +42,7 @@ function Filter({ label, name, params, onChange, placeholder, children }) {
   return (
     <select
       aria-label={label}
-      className={`${inputClass} md:w-auto`}
+      className={inputClass}
       value={params.get(name) ?? ''}
       onChange={(event) => onChange({ [name]: event.target.value })}
     >
@@ -73,7 +72,7 @@ function SearchBox({ value, onSearch }) {
     return () => clearTimeout(timer);
   }, [text, value, onSearch]);
   return (
-    <div className="relative w-full sm:max-w-sm">
+    <div className="relative w-full sm:w-72">
       <input
         ref={input}
         type="search"
@@ -117,52 +116,17 @@ function StateTabs({ state, onChange }) {
   );
 }
 
-function DueDate({ issue }) {
-  if (!issue.dueDate) return null;
-  if (!isOverdue(issue)) return `. Due ${formatDate(issue.dueDate)}`;
-  return (
-    <>
-      . <span className="font-medium text-danger">Overdue, was due {formatDate(issue.dueDate)}</span>
-    </>
-  );
-}
-
-function IssueRow({ issue }) {
-  return (
-    <li>
-      <Link
-        to={`/projects/${issue.projectId}/issues/${issue.id}`}
-        className="group grid gap-x-6 gap-y-2 py-4 md:items-baseline md:grid-cols-[minmax(0,1fr)_9.5rem_5rem_9rem]"
-      >
-        <span className="min-w-0">
-          <span className="font-medium wrap-anywhere group-hover:underline">{issue.title}</span>
-          <span className="mt-1 block text-sm text-muted">
-            Reported by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
-            <DueDate issue={issue} />
-          </span>
-        </span>
-        <span className="text-sm">
-          <StatusTrack status={issue.status} />
-        </span>
-        <span className="text-sm">
-          <span className="text-muted md:sr-only">Priority </span>
-          <Level value={issue.priority} />
-        </span>
-        <span className="flex min-w-0 items-center gap-2 text-sm text-muted">
-          {issue.assignee && <Avatar name={issue.assignee.name} />}
-          <span className="truncate">{issue.assignee?.name ?? 'Unassigned'}</span>
-        </span>
-      </Link>
-    </li>
-  );
-}
-
 export function IssueListPage() {
   const { me, project } = useOutletContext();
   const [params, setParams] = useSearchParams();
   const state = STATES[params.get('state')] ? params.get('state') : 'open';
   const isMine = params.get('assignee') === me.id;
   const isFiltered = [...params.keys()].some((key) => !['page', 'sort', 'state'].includes(key));
+
+  const filterCount = FILTERS.filter(
+    (name) => params.has(name) && !(name === 'assignee' && isMine),
+  ).length;
+  const [showFilters, setShowFilters] = useState(filterCount > 0);
 
   const query = new URLSearchParams(params);
   if (state === 'all') query.delete('state');
@@ -185,58 +149,67 @@ export function IssueListPage() {
   const filter = { params, onChange: update };
   return (
     <>
-      <div className="mb-3 flex items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <SearchBox value={params.get('search') ?? ''} onSearch={(search) => update({ search })} />
-        {!project.archivedAt && (
-          <Link to="new" className={`${buttonClass()} shrink-0`}>
-            Report issue
-          </Link>
-        )}
-      </div>
-      <div className="mb-3 flex flex-wrap items-center gap-3">
         <StateTabs state={state} onChange={(next) => update({ state: next, status: '' })} />
         <button
           type="button"
           aria-pressed={isMine}
           onClick={() => update({ assignee: isMine ? '' : me.id })}
-          className={`min-h-10 rounded-md border px-4 text-sm font-medium ${
-            isMine ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-muted'
-          }`}
+          className={toggleClass(isMine)}
         >
+          <Icon name="person" className="size-4" />
           Assigned to me
         </button>
-      </div>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:flex md:flex-wrap">
-        <Filter label="Status" name="status" placeholder="Any status" {...filter}>
-          {options(STATUSES_BY_STATE[state])}
-        </Filter>
-        <Filter label="Priority" name="priority" placeholder="Any priority" {...filter}>
-          {options(LEVELS)}
-        </Filter>
-        <Filter label="Severity" name="severity" placeholder="Any severity" {...filter}>
-          {options(LEVELS)}
-        </Filter>
-        <Filter label="Assignee" name="assignee" placeholder="Anyone" {...filter}>
-          <option value="unassigned">Unassigned</option>
-          {project.members.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
-            </option>
-          ))}
-        </Filter>
-        <Filter
-          label="Show"
-          name="archived"
-          placeholder="Active issues"
-          params={params}
-          onChange={({ archived }) => update({ archived, state: archived && 'all', status: '' })}
+        <button
+          type="button"
+          aria-expanded={showFilters}
+          aria-controls="issue-filters"
+          onClick={() => setShowFilters(!showFilters)}
+          className={toggleClass(filterCount > 0)}
         >
-          <option value="true">Archived issues</option>
-        </Filter>
-        <Filter label="Sort" name="sort" {...filter}>
-          {options(SORTS)}
-        </Filter>
+          <Icon name="filter" className="size-4" />
+          Filters{filterCount > 0 && ` (${filterCount})`}
+        </button>
+        <div className="w-44 max-w-full sm:ml-auto">
+          <Filter label="Sort" name="sort" {...filter}>
+            {options(SORTS)}
+          </Filter>
+        </div>
       </div>
+      {showFilters && (
+        <div
+          id="issue-filters"
+          className={`${cardClass} mb-4 grid grid-cols-2 gap-3 p-4 md:grid-cols-5`}
+        >
+          <Filter label="Status" name="status" placeholder="Any status" {...filter}>
+            {options(STATUSES_BY_STATE[state])}
+          </Filter>
+          <Filter label="Priority" name="priority" placeholder="Any priority" {...filter}>
+            {options(LEVELS)}
+          </Filter>
+          <Filter label="Severity" name="severity" placeholder="Any severity" {...filter}>
+            {options(LEVELS)}
+          </Filter>
+          <Filter label="Assignee" name="assignee" placeholder="Anyone" {...filter}>
+            <option value="unassigned">Unassigned</option>
+            {project.members.map((member) => (
+              <option key={member.id} value={member.id}>
+                {member.name}
+              </option>
+            ))}
+          </Filter>
+          <Filter
+            label="Show"
+            name="archived"
+            placeholder="Active issues"
+            params={params}
+            onChange={({ archived }) => update({ archived, state: archived && 'all', status: '' })}
+          >
+            <option value="true">Archived issues</option>
+          </Filter>
+        </div>
+      )}
       <QueryState query={issues}>
         {({ issues: items, pagination }) => (
           <div className={issues.isPlaceholderData ? 'opacity-60 transition-opacity' : ''}>
@@ -260,7 +233,7 @@ export function IssueListPage() {
                 )}
               </EmptyState>
             ) : (
-              <ul className="divide-y divide-line border-y border-line">
+              <ul className={`${cardClass} divide-y divide-line overflow-hidden`}>
                 {items.map((issue) => (
                   <IssueRow key={issue.id} issue={issue} />
                 ))}

@@ -1,5 +1,13 @@
 import { useNavigate, useOutletContext } from 'react-router';
-import { Avatar, Button, ConfirmButton, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
+import {
+  Avatar,
+  Button,
+  cardClass,
+  ConfirmButton,
+  ErrorMessage,
+  Field,
+  fieldError,
+} from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
 import { useProjectAction } from './projectQueries.js';
 
@@ -23,9 +31,9 @@ function Members({ project, canManage }) {
   };
 
   return (
-    <section>
+    <section className={`${cardClass} p-5 sm:p-6`}>
       <h2 className="text-lg font-semibold">Members</h2>
-      <ul className="mt-4 divide-y divide-line border-y border-line">
+      <ul className="mt-4 divide-y divide-line">
         {project.members.map((member) => (
           <li key={member.id} className="flex items-center justify-between gap-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -36,7 +44,7 @@ function Members({ project, canManage }) {
               </div>
             </div>
             {member.role === 'owner' ? (
-              <span className="text-sm text-muted">Owner</span>
+              <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-medium">Owner</span>
             ) : (
               canManage && (
                 <ConfirmButton
@@ -97,7 +105,7 @@ function Details({ project }) {
   };
 
   return (
-    <section>
+    <section className={`${cardClass} p-5 sm:p-6`}>
       <h2 className="text-lg font-semibold">Project details</h2>
       <form onSubmit={save} className="mt-4 space-y-5">
         <Field
@@ -146,7 +154,7 @@ export function ProjectSettingsPage() {
   const { project } = useOutletContext();
   const canManage = project.role === 'owner' && !project.archivedAt;
   return (
-    <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+    <div className="grid items-start gap-6 xl:grid-cols-2">
       <Members project={project} canManage={canManage} />
       {canManage && <Details project={project} />}
     </div>

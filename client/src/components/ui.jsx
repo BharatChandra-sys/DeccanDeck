@@ -9,13 +9,36 @@ const VARIANTS = {
 };
 
 export const buttonClass = (variant = 'primary') =>
-  `inline-flex min-h-10 items-center justify-center rounded-md px-4 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]}`;
+  `inline-flex min-h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${VARIANTS[variant]}`;
 
 export const inputClass =
   'min-h-10 w-full rounded-md border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-muted disabled:opacity-60';
 
 export function Button({ variant, type = 'button', ...props }) {
   return <button type={type} className={buttonClass(variant)} {...props} />;
+}
+
+export const cardClass = 'rounded-lg border border-line bg-surface';
+
+export function Modal({ title, onClose, children }) {
+  const dialog = useRef(null);
+  const titleId = useId();
+  useEffect(() => {
+    if (!dialog.current.open) dialog.current.showModal();
+  }, []);
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      onClose={onClose}
+      className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded-lg border border-line bg-surface p-6 text-ink backdrop:bg-black/50"
+    >
+      <h2 id={titleId} className="mb-5 text-lg font-semibold wrap-anywhere">
+        {title}
+      </h2>
+      {children}
+    </dialog>
+  );
 }
 
 export function ConfirmButton({ title, message, confirmLabel, onConfirm, ...props }) {
@@ -135,7 +158,7 @@ export function Avatar({ name }) {
 
 export function EmptyState({ title, children }) {
   return (
-    <div className="space-y-4 border-y border-line py-10">
+    <div className={`${cardClass} space-y-4 px-6 py-10`}>
       <h2 className="font-semibold">{title}</h2>
       <div className="max-w-prose space-y-4 text-sm text-muted">{children}</div>
     </div>
@@ -144,9 +167,12 @@ export function EmptyState({ title, children }) {
 
 export function Loading({ label = 'Loading' }) {
   return (
-    <p role="status" className="py-10 text-sm text-muted">
-      {label}…
-    </p>
+    <div role="status" className="space-y-3">
+      <span className="sr-only">{label}…</span>
+      {['w-1/3', 'w-full', 'w-5/6', 'w-2/3'].map((width) => (
+        <span key={width} className={`block h-5 animate-pulse rounded-md bg-raised ${width}`} />
+      ))}
+    </div>
   );
 }
 

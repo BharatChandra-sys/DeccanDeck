@@ -11,11 +11,14 @@ DeccanDesk is an issue tracker for small software teams. When a bug gets reporte
 - **Issues:** report a bug with a severity, priority, assignee and due date. Search, filter and sort the list.
 - **Status:** an issue goes from Reported to Triaged, In progress, Resolved and Closed. Steps can't be skipped, and reopening needs a reason.
 - **Comments and history:** people discuss the issue, and every change is recorded with who made it and when.
-- **Overview:** how many issues are open, critical or assigned to you.
+- **Board:** drag an issue to its next status. You can only make moves your role allows.
+- **Overview:** how many issues are open, critical or assigned to you, plus your own work and anything nobody has picked up.
 
 If two people edit the same issue, the second one is told about it instead of overwriting the first.
 
 ![List of issues with filters](screenshots/issues.png)
+
+![Board with one column per status](screenshots/board.png)
 
 <details>
 <summary>More screenshots</summary>

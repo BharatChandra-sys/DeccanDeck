@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import {
   Button,
+  cardClass,
   EmptyState,
   ErrorMessage,
   Field,
@@ -9,6 +10,7 @@ import {
   Pagination,
   QueryState,
 } from '../../components/ui.jsx';
+import { Icon } from '../../components/Icon.jsx';
 import { useCreateProject, useProjects } from './projectQueries.js';
 
 function NewProjectForm({ onCancel }) {
@@ -23,7 +25,7 @@ function NewProjectForm({ onCancel }) {
   };
 
   return (
-    <form onSubmit={submit} className="mb-10 max-w-lg space-y-5 border-l-2 border-accent pl-5">
+    <form onSubmit={submit} className={`${cardClass} mb-8 max-w-xl space-y-5 p-5 sm:p-6`}>
       <h2 className="text-lg font-semibold">New project</h2>
       <Field
         label="Name"
@@ -69,7 +71,10 @@ export function ProjectsPage() {
           {archived ? 'Archived projects' : 'Your projects'}
         </h1>
         {!archived && !isCreating && (
-          <Button onClick={() => setIsCreating(true)}>New project</Button>
+          <Button onClick={() => setIsCreating(true)}>
+            <Icon name="plus" className="size-4" />
+            New project
+          </Button>
         )}
       </div>
       {isCreating && !archived && <NewProjectForm onCancel={() => setIsCreating(false)} />}
@@ -93,24 +98,33 @@ export function ProjectsPage() {
               </EmptyState>
             )}
             {items.length > 0 && (
-              <ul className="divide-y divide-line border-y border-line">
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {items.map((project) => (
                   <li key={project.id}>
                     <Link
                       to={`/projects/${project.id}`}
-                      className="group flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4"
+                      className={`${cardClass} group flex h-full flex-col gap-4 p-5 hover:border-muted`}
                     >
-                      <span className="min-w-0 basis-full sm:basis-2/3">
-                        <span className="font-medium group-hover:underline">{project.name}</span>
-                        {project.description && (
-                          <span className="mt-1 line-clamp-2 block text-sm text-muted">
-                            {project.description}
-                          </span>
-                        )}
+                      <span className="flex items-start gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="flex size-10 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent"
+                        >
+                          <Icon name="projects" />
+                        </span>
+                        <span className="min-w-0 pt-2 font-semibold wrap-anywhere group-hover:underline">
+                          {project.name}
+                        </span>
                       </span>
-                      <span className="text-sm text-muted">
-                        {project.role === 'owner' ? 'Owner' : 'Member'}, {project.memberCount}{' '}
-                        {project.memberCount === 1 ? 'person' : 'people'}
+                      <span className="line-clamp-2 text-sm text-muted">
+                        {project.description || 'No description.'}
+                      </span>
+                      <span className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4 text-sm text-muted">
+                        <span className="flex items-center gap-2">
+                          <Icon name="members" className="size-4" />
+                          {project.memberCount} {project.memberCount === 1 ? 'person' : 'people'}
+                        </span>
+                        {project.role === 'owner' ? 'You own this' : 'Member'}
                       </span>
                     </Link>
                   </li>
