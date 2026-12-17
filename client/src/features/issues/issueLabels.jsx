@@ -6,6 +6,24 @@ export const STATUSES = {
   CLOSED: 'Closed',
 };
 
+const FINISHED = ['RESOLVED', 'CLOSED'];
+const pickStatuses = (finished) =>
+  Object.fromEntries(
+    Object.entries(STATUSES).filter(([status]) => FINISHED.includes(status) === finished),
+  );
+
+export const STATUSES_BY_STATE = {
+  open: pickStatuses(false),
+  finished: pickStatuses(true),
+  all: STATUSES,
+};
+
+export const isOverdue = ({ dueDate, status, archivedAt }) =>
+  Boolean(dueDate) &&
+  !archivedAt &&
+  !FINISHED.includes(status) &&
+  dueDate < new Date().toLocaleDateString('en-CA');
+
 export const LEVELS = { CRITICAL: 'Critical', HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' };
 
 const LEVEL_TONE = { CRITICAL: 'font-medium text-danger', HIGH: 'font-medium text-warn' };

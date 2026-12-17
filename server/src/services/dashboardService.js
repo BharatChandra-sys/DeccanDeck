@@ -1,6 +1,4 @@
-import { Issue, LEVELS, STATUSES } from '../models/Issue.js';
-
-const FINISHED = ['RESOLVED', 'CLOSED'];
+import { FINISHED_STATUSES, Issue, LEVELS, STATUSES } from '../models/Issue.js';
 
 export async function getDashboard(project, userId) {
   const base = { project: project._id, archivedAt: null };
@@ -9,12 +7,12 @@ export async function getDashboard(project, userId) {
       { $match: base },
       { $group: { _id: { status: '$status', severity: '$severity' }, count: { $sum: 1 } } },
     ]),
-    Issue.countDocuments({ ...base, assignee: userId, status: { $nin: FINISHED } }),
+    Issue.countDocuments({ ...base, assignee: userId, status: { $nin: FINISHED_STATUSES } }),
   ]);
 
   const countWhere = (matches) =>
     groups.filter(({ _id }) => matches(_id)).reduce((sum, { count }) => sum + count, 0);
-  const isOpen = ({ status }) => !FINISHED.includes(status);
+  const isOpen = ({ status }) => !FINISHED_STATUSES.includes(status);
 
   return {
     total: countWhere(() => true),

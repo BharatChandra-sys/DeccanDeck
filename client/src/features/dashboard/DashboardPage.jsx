@@ -46,13 +46,20 @@ export function DashboardPage() {
           {project.description && <p className="max-w-prose text-muted">{project.description}</p>}
           <dl className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
             {[
-              ['Open', open],
-              ['Open and critical', openCritical],
-              ['Open, assigned to you', assignedToMe],
-              ['All issues', total],
-            ].map(([label, value]) => (
-              <div key={label} className="flex flex-col-reverse justify-end">
-                <dt className="mt-1 text-sm text-muted">{label}</dt>
+              ['Open', open, ''],
+              ['Open and critical', openCritical, '?severity=CRITICAL'],
+              ['Open, assigned to you', assignedToMe, `?assignee=${me.id}`],
+              ['All issues', total, '?state=all'],
+            ].map(([label, value, filter]) => (
+              <div key={label} className="group relative flex flex-col-reverse justify-end">
+                <dt className="mt-1 text-sm text-muted">
+                  <Link
+                    to={issuesPath + filter}
+                    className="underline decoration-line underline-offset-4 group-hover:text-ink group-hover:decoration-current after:absolute after:inset-0"
+                  >
+                    {label}
+                  </Link>
+                </dt>
                 <dd className="text-3xl font-semibold tracking-tight">{value}</dd>
               </div>
             ))}
@@ -73,23 +80,16 @@ export function DashboardPage() {
                 labels={STATUSES}
                 counts={byStatus}
                 total={total}
-                linkTo={(status) => `${issuesPath}?status=${status}`}
+                linkTo={(status) => `${issuesPath}?state=all&status=${status}`}
               />
               <Breakdown
                 title="By severity"
                 labels={LEVELS}
                 counts={bySeverity}
                 total={total}
-                linkTo={(severity) => `${issuesPath}?severity=${severity}`}
+                linkTo={(severity) => `${issuesPath}?state=all&severity=${severity}`}
               />
             </div>
-          )}
-          {assignedToMe > 0 && (
-            <p className="text-sm">
-              <Link to={`${issuesPath}?assignee=${me.id}`} className="text-accent underline">
-                See issues assigned to you
-              </Link>
-            </p>
           )}
         </div>
       )}

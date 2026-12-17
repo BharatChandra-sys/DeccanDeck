@@ -1,5 +1,5 @@
 import { useNavigate, useOutletContext } from 'react-router';
-import { Button, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
+import { Button, ConfirmButton, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
 import { useProjectAction } from './projectQueries.js';
 
@@ -12,11 +12,6 @@ function Members({ project, canManage }) {
     event.preventDefault();
     const form = event.currentTarget;
     addMember.mutate(new FormData(form).get('email'), { onSuccess: () => form.reset() });
-  };
-
-  const remove = (member) => {
-    const message = `Remove ${member.name} from this project? Their open issues will be unassigned.`;
-    if (window.confirm(message)) removeMember.mutate(member.id);
   };
 
   return (
@@ -33,14 +28,16 @@ function Members({ project, canManage }) {
               <span className="text-sm text-muted">Owner</span>
             ) : (
               canManage && (
-                <Button
-                  variant="danger"
+                <ConfirmButton
                   aria-label={`Remove ${member.name}`}
                   disabled={removeMember.isPending}
-                  onClick={() => remove(member)}
+                  title={`Remove ${member.name}?`}
+                  message="They will lose access to this project, and their open issues will be unassigned."
+                  confirmLabel="Remove member"
+                  onConfirm={() => removeMember.mutate(member.id)}
                 >
                   Remove
-                </Button>
+                </ConfirmButton>
               )
             )}
           </li>
@@ -78,12 +75,6 @@ function Details({ project }) {
   const save = (event) => {
     event.preventDefault();
     update.mutate(Object.fromEntries(new FormData(event.currentTarget)));
-  };
-
-  const archiveProject = () => {
-    if (window.confirm(`Archive ${project.name}? This cannot be undone.`)) {
-      archive.mutate(undefined, { onSuccess: () => navigate('/') });
-    }
   };
 
   return (
@@ -125,9 +116,15 @@ function Details({ project }) {
           Archiving makes the project read-only for everyone. There is no way to undo it yet.
         </p>
         <ErrorMessage error={archive.error} />
-        <Button variant="danger" disabled={archive.isPending} onClick={archiveProject}>
+        <ConfirmButton
+          disabled={archive.isPending}
+          title={`Archive ${project.name}?`}
+          message="Everyone will still be able to read it, but nobody can change it. This cannot be undone."
+          confirmLabel="Yes, archive it"
+          onConfirm={() => archive.mutate(undefined, { onSuccess: () => navigate('/') })}
+        >
           Archive project
-        </Button>
+        </ConfirmButton>
       </div>
     </section>
   );

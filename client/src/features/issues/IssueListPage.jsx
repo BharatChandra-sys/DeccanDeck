@@ -1,9 +1,24 @@
 import { useEffect, useState } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
-import { buttonClass, inputClass, Pagination, QueryState } from '../../components/ui.jsx';
+import { Button, buttonClass, inputClass, Pagination, QueryState } from '../../components/ui.jsx';
 import { formatDate, formatDateTime } from '../../services/format.js';
-import { Level, LEVELS, options, STATUSES, StatusTrack } from './issueLabels.jsx';
+import {
+  isOverdue,
+  Level,
+  LEVELS,
+  options,
+  STATUSES_BY_STATE,
+  StatusTrack,
+} from './issueLabels.jsx';
 import { useIssues } from './issueQueries.js';
+
+const STATES = { open: 'Open', finished: 'Finished', all: 'All' };
+
+const EMPTY = {
+  open: 'No open issues.',
+  finished: 'No finished issues yet.',
+  all: 'Nothing has been reported yet.',
+};
 
 const SORTS = {
   '-createdAt': 'Newest first',
@@ -33,7 +48,7 @@ function SearchBox({ value, onSearch }) {
     if (text.trim() === value) return undefined;
     const timer = setTimeout(() => onSearch(text.trim()), 350);
     return () => clearTimeout(timer);
-  }, [text]);
+  }, [text, value, onSearch]);
   return (
     <input
       type="search"
@@ -44,6 +59,36 @@ function SearchBox({ value, onSearch }) {
       value={text}
       onChange={(event) => setText(event.target.value)}
     />
+  );
+}
+
+function StateTabs({ state, onChange }) {
+  return (
+    <div role="group" aria-label="Issue state" className="flex rounded-md border border-line bg-surface p-1">
+      {Object.entries(STATES).map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={key === state}
+          onClick={() => onChange(key)}
+          className={`min-h-8 rounded-sm px-3 text-sm font-medium ${
+            key === state ? 'bg-accent-soft text-ink' : 'text-muted hover:text-ink'
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function DueDate({ issue }) {
+  if (!issue.dueDate) return null;
+  if (!isOverdue(issue)) return `. Due ${formatDate(issue.dueDate)}`;
+  return (
+    <>
+      . <span className="font-medium text-danger">Overdue, was due {formatDate(issue.dueDate)}</span>
+    </>
   );
 }
 
@@ -58,7 +103,7 @@ function IssueRow({ issue }) {
           <span className="font-medium wrap-anywhere group-hover:underline">{issue.title}</span>
           <span className="mt-1 block text-sm text-muted">
             Reported by {issue.reporter?.name}, {formatDateTime(issue.createdAt)}
-            {issue.dueDate && `. Due ${formatDate(issue.dueDate)}`}
+            <DueDate issue={issue} />
           </span>
         </span>
         <span className="text-sm">
@@ -75,10 +120,16 @@ function IssueRow({ issue }) {
 }
 
 export function IssueListPage() {
-  const { project } = useOutletContext();
+  const { me, project } = useOutletContext();
   const [params, setParams] = useSearchParams();
-  const issues = useIssues(project.id, params.toString());
-  const isFiltered = [...params.keys()].some((key) => !['page', 'sort'].includes(key));
+  const state = STATES[params.get('state')] ? params.get('state') : 'open';
+  const isMine = params.get('assignee') === me.id;
+  const isFiltered = [...params.keys()].some((key) => !['page', 'sort', 'state'].includes(key));
+
+  const query = new URLSearchParams(params);
+  if (state === 'all') query.delete('state');
+  else query.set('state', state);
+  const issues = useIssues(project.id, query.toString());
 
   const update = (changes) => {
     const next = new URLSearchParams(params);
@@ -89,6 +140,9 @@ export function IssueListPage() {
     }
     setParams(next, { replace: true });
   };
+
+  const clearFilters = () =>
+    update({ search: '', status: '', priority: '', severity: '', assignee: '', archived: '' });
 
   const filter = { params, onChange: update };
   return (
@@ -101,9 +155,22 @@ export function IssueListPage() {
           </Link>
         )}
       </div>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <StateTabs state={state} onChange={(next) => update({ state: next, status: '' })} />
+        <button
+          type="button"
+          aria-pressed={isMine}
+          onClick={() => update({ assignee: isMine ? '' : me.id })}
+          className={`min-h-10 rounded-md border px-4 text-sm font-medium ${
+            isMine ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-muted'
+          }`}
+        >
+          Assigned to me
+        </button>
+      </div>
       <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:flex md:flex-wrap">
         <Filter label="Status" name="status" placeholder="Any status" {...filter}>
-          {options(STATUSES)}
+          {options(STATUSES_BY_STATE[state])}
         </Filter>
         <Filter label="Priority" name="priority" placeholder="Any priority" {...filter}>
           {options(LEVELS)}
@@ -119,7 +186,13 @@ export function IssueListPage() {
             </option>
           ))}
         </Filter>
-        <Filter label="Show" name="archived" placeholder="Active issues" {...filter}>
+        <Filter
+          label="Show"
+          name="archived"
+          placeholder="Active issues"
+          params={params}
+          onChange={({ archived }) => update({ archived, state: archived && 'all', status: '' })}
+        >
           <option value="true">Archived issues</option>
         </Filter>
         <Filter label="Sort" name="sort" {...filter}>
@@ -129,13 +202,25 @@ export function IssueListPage() {
       <QueryState query={issues}>
         {({ issues: items, pagination }) => (
           <div className={issues.isPlaceholderData ? 'opacity-60 transition-opacity' : ''}>
-            <p role="status" className="mb-3 text-sm text-muted">
-              {pagination.total} {pagination.total === 1 ? 'issue' : 'issues'}
-            </p>
-            {items.length === 0 ? (
-              <p className="border-y border-line py-10 text-muted">
-                {isFiltered ? 'No issues match these filters.' : 'Nothing has been reported yet.'}
+            <div className="mb-3 flex min-h-6 items-center gap-4 text-sm">
+              <p role="status" className="text-muted">
+                {pagination.total} {pagination.total === 1 ? 'issue' : 'issues'}
               </p>
+              {isFiltered && items.length > 0 && (
+                <button type="button" onClick={clearFilters} className="font-medium text-accent underline">
+                  Clear filters
+                </button>
+              )}
+            </div>
+            {items.length === 0 ? (
+              <div className="space-y-4 border-y border-line py-10 text-muted">
+                <p>{isFiltered ? 'No issues match these filters.' : EMPTY[state]}</p>
+                {isFiltered && (
+                  <Button variant="secondary" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                )}
+              </div>
             ) : (
               <ul className="divide-y divide-line border-y border-line">
                 {items.map((issue) => (

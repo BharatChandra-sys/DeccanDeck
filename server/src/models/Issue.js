@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 const { ObjectId } = mongoose.Schema.Types;
 
 export const STATUSES = ['REPORTED', 'TRIAGED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'];
+export const FINISHED_STATUSES = ['RESOLVED', 'CLOSED'];
 export const LEVELS = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
 
 const issueSchema = new mongoose.Schema(

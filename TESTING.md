@@ -5,7 +5,7 @@ cd server
 npm test
 ```
 
-Last run on 17 December 2026: **101 tests, all passing**.
+Last run on 17 December 2026: **102 tests, all passing**.
 
 They send real HTTP requests to the app and use a real but temporary MongoDB. Most of them check that the wrong thing gets refused, because that's where a tracker with private projects can go badly wrong.
 
@@ -32,7 +32,7 @@ They send real HTTP requests to the app and use a real but temporary MongoDB. Mo
 - Two saves at once don't overwrite each other
 - Archived projects can't be changed
 
-**Issues** (`issues.test.js`, 31 tests)
+**Issues** (`issues.test.js`, 32 tests)
 - Every status change that isn't allowed is refused
 - Only the right person can start, resolve, close or reopen
 - If the history record can't be saved, the change isn't saved either
@@ -48,11 +48,12 @@ They send real HTTP requests to the app and use a real but temporary MongoDB. Mo
 
 ## The frontend
 
-It has no automated tests in this repo. On 17 December 2026 the whole app was run in Chrome by a script with three users: register, create a project, add a member, report and move issues, comment, hit an editing conflict, search, log out and back in, and archive. Everything worked. It was also checked at phone width in dark mode.
+It has no automated tests in this repo. On 17 December 2026 the whole app was run in Chrome by a script with three users: register, create a project, add a member, report and move issues, comment, hit an editing conflict, search and filter, open lists from the dashboard, log out and back in, and archive. Everything worked. It was also checked at phone width in dark mode.
+
+The same run was repeated in production mode against a real MongoDB Atlas cluster, and everything worked there too. It used a temporary database that was deleted afterwards.
 
 ## Not tested yet
 
-- A real MongoDB Atlas database
 - A real host with HTTPS. Production mode was only tried on one computer
 - Losing the database while a request is running
 - Backup and restore

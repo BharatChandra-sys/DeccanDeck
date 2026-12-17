@@ -100,7 +100,7 @@ POST /api/projects
 
 Send the `version` you got when you loaded the issue. If someone saved first, you get a 409 and need to load it again.
 
-The issue list accepts `search`, `status`, `severity`, `priority`, `assignee` (a user ID or `unassigned`), `archived`, `sort` (`createdAt` or `priority`, with `-` in front for descending), `page` and `limit`.
+The issue list accepts `search`, `state` (`open`, or `finished` for resolved and closed), `status`, `severity`, `priority`, `assignee` (a user ID or `unassigned`), `archived`, `sort` (`createdAt` or `priority`, with `-` in front for descending), `page` and `limit`.
 
 - Severity and priority: `LOW`, `MEDIUM`, `HIGH`, `CRITICAL`
 - Status: `REPORTED`, `TRIAGED`, `IN_PROGRESS`, `RESOLVED`, `CLOSED`

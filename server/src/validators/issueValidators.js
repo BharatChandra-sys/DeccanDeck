@@ -44,6 +44,7 @@ export const archiveIssueSchema = z.strictObject({ version });
 export const listIssuesSchema = z.strictObject({
   ...paginationFields,
   search: z.string().trim().max(120).optional(),
+  state: z.enum(['open', 'finished']).optional(),
   status: z.enum(STATUSES).optional(),
   severity: level.optional(),
   priority: level.optional(),

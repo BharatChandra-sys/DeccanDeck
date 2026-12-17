@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { ActivityLog } from '../models/ActivityLog.js';
-import { Issue, LEVELS } from '../models/Issue.js';
+import { FINISHED_STATUSES, Issue, LEVELS } from '../models/Issue.js';
 import { Project } from '../models/Project.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
@@ -119,9 +119,15 @@ export async function createIssue(context, input) {
 }
 
 export async function listIssues(project, query) {
-  const { page, limit, search, assignee, archived, sort } = query;
+  const { page, limit, search, state, status, assignee, archived, sort } = query;
   const filter = { project: project._id, archivedAt: archived ? { $ne: null } : null };
-  for (const field of ['status', 'severity', 'priority']) {
+  if (state || status) {
+    filter.status = {
+      ...(status && { $eq: status }),
+      ...(state && { [state === 'open' ? '$nin' : '$in']: FINISHED_STATUSES }),
+    };
+  }
+  for (const field of ['severity', 'priority']) {
     if (query[field]) filter[field] = query[field];
   }
   if (assignee) {

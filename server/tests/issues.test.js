@@ -312,7 +312,28 @@ describe('search, filters and dashboard', () => {
     expect(await titles('limit=1&page=2')).toEqual(['Payment (card) error']);
   });
 
+  it('separates open issues from finished ones', async () => {
+    const paths = {
+      TRIAGED: ['TRIAGED'],
+      RESOLVED: ['TRIAGED', 'IN_PROGRESS', 'RESOLVED'],
+      CLOSED: ['TRIAGED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'],
+    };
+    for (const [title, steps] of Object.entries(paths)) {
+      await moveThrough(await report(owner, { title }), ...steps);
+    }
+    expect(await titles('state=open')).toEqual([
+      'TRIAGED',
+      'Typo in footer',
+      'Payment (card) error',
+      'Login fails',
+    ]);
+    expect(await titles('state=finished')).toEqual(['CLOSED', 'RESOLVED']);
+    expect(await titles('state=finished&status=CLOSED')).toEqual(['CLOSED']);
+    expect(await titles('state=open&status=CLOSED')).toEqual([]);
+  });
+
   it('rejects unknown filters', async () => {
+    expect((await owner.get(`/projects/${projectId}/issues?state=all`)).status).toBe(400);
     expect((await owner.get(`/projects/${projectId}/issues?status=DONE`)).status).toBe(400);
     expect((await owner.get(`/projects/${projectId}/issues?title[$ne]=x`)).status).toBe(400);
   });

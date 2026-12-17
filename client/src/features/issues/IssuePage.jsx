@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import { Link, useOutletContext, useParams } from 'react-router';
-import { Button, ErrorMessage, Field, fieldError, QueryState } from '../../components/ui.jsx';
+import {
+  Button,
+  ConfirmButton,
+  ErrorMessage,
+  Field,
+  fieldError,
+  QueryState,
+} from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
-import { formatDateTime } from '../../services/format.js';
+import { formatDate, formatDateTime } from '../../services/format.js';
 import { Activity, Comments } from './IssueFeeds.jsx';
-import { LEVELS, options } from './issueLabels.jsx';
+import { isOverdue, LEVELS, options } from './issueLabels.jsx';
 import { useIssue, useIssueAction } from './issueQueries.js';
 import { IssueWorkflow } from './IssueWorkflow.jsx';
 
@@ -72,10 +79,6 @@ function Properties({ issue, project, canEdit, canArchive }) {
     update.mutate({ dueDate: new FormData(event.currentTarget).get('dueDate') || null });
   };
 
-  const archiveIssue = () => {
-    if (window.confirm('Archive this issue? This cannot be undone.')) archive.mutate({});
-  };
-
   return (
     <section aria-label="Properties" className="space-y-5">
       <Field
@@ -117,9 +120,15 @@ function Properties({ issue, project, canEdit, canArchive }) {
       </form>
       <ErrorMessage error={update.error ?? archive.error} />
       {canArchive && (
-        <Button variant="danger" disabled={isBusy} onClick={archiveIssue}>
+        <ConfirmButton
+          disabled={isBusy}
+          title="Archive this issue?"
+          message="It will leave the issue list and can no longer be changed. This cannot be undone."
+          confirmLabel="Yes, archive it"
+          onConfirm={() => archive.mutate({})}
+        >
           Archive issue
-        </Button>
+        </ConfirmButton>
       )}
     </section>
   );
@@ -148,6 +157,11 @@ function IssueDetails({ issue, project, me }) {
             <p className="mt-2 text-sm text-muted">
               Reported by {issue.reporter?.name}, {formatDateTime(issue.createdAt)}
             </p>
+            {isOverdue(issue) && (
+              <p className="mt-2 text-sm font-medium text-danger">
+                Overdue, was due {formatDate(issue.dueDate)}
+              </p>
+            )}
             {issue.archivedAt && <p className="mt-2 text-sm text-warn">This issue is archived.</p>}
             <p className="mt-6 max-w-prose whitespace-pre-wrap wrap-anywhere">
               {issue.description || <span className="text-muted">No details were given.</span>}
@@ -178,7 +192,7 @@ export function IssuePage() {
     <>
       <p className="mb-6 text-sm">
         <Link to={`/projects/${project.id}/issues`} className="text-muted underline">
-          All issues
+          Back to issues
         </Link>
       </p>
       <QueryState query={query}>

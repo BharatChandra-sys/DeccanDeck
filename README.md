@@ -96,7 +96,7 @@ cd server
 npm test
 ```
 
-There are 101. They use a temporary database, so they never touch yours. The first run downloads it and can take a few minutes.
+There are 102. They use a temporary database, so they never touch yours. The first run downloads it and can take a few minutes.
 
 ## What it doesn't do
 

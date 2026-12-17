@@ -1,9 +1,10 @@
-import { useId } from 'react';
+import { useId, useRef } from 'react';
 
 const VARIANTS = {
   primary: 'bg-accent text-on-accent hover:opacity-90',
   secondary: 'border border-line bg-surface text-ink hover:border-muted',
   danger: 'border border-line bg-surface text-danger hover:border-danger',
+  destructive: 'bg-danger text-on-accent hover:opacity-90',
 };
 
 export const buttonClass = (variant = 'primary') =>
@@ -14,6 +15,43 @@ export const inputClass =
 
 export function Button({ variant, type = 'button', ...props }) {
   return <button type={type} className={buttonClass(variant)} {...props} />;
+}
+
+export function ConfirmButton({ title, message, confirmLabel, onConfirm, ...props }) {
+  const dialog = useRef(null);
+  const titleId = useId();
+  const messageId = useId();
+  const confirm = () => {
+    dialog.current.close();
+    onConfirm();
+  };
+  return (
+    <>
+      <Button variant="danger" onClick={() => dialog.current.showModal()} {...props} />
+      <dialog
+        ref={dialog}
+        role="alertdialog"
+        aria-labelledby={titleId}
+        aria-describedby={messageId}
+        className="m-auto w-[calc(100%-2.5rem)] max-w-md rounded-lg border border-line bg-surface p-6 text-ink backdrop:bg-black/50"
+      >
+        <h2 id={titleId} className="text-lg font-semibold wrap-anywhere">
+          {title}
+        </h2>
+        <p id={messageId} className="mt-2 text-sm text-muted">
+          {message}
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <Button variant="secondary" onClick={() => dialog.current.close()}>
+            Cancel
+          </Button>
+          <Button variant="destructive" onClick={confirm}>
+            {confirmLabel}
+          </Button>
+        </div>
+      </dialog>
+    </>
+  );
 }
 
 export function Field({ label, hint, as: Control = 'input', error, ...props }) {
