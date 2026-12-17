@@ -1,0 +1,145 @@
+import { useNavigate, useOutletContext } from 'react-router';
+import { Button, ErrorMessage, Field, fieldError } from '../../components/ui.jsx';
+import { api } from '../../services/api.js';
+import { useProjectAction } from './projectQueries.js';
+
+function Members({ project, canManage }) {
+  const path = `/projects/${project.id}/members`;
+  const addMember = useProjectAction(project.id, (email) => api.post(path, { email }));
+  const removeMember = useProjectAction(project.id, (userId) => api.delete(`${path}/${userId}`));
+
+  const add = (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    addMember.mutate(new FormData(form).get('email'), { onSuccess: () => form.reset() });
+  };
+
+  const remove = (member) => {
+    const message = `Remove ${member.name} from this project? Their open issues will be unassigned.`;
+    if (window.confirm(message)) removeMember.mutate(member.id);
+  };
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">Members</h2>
+      <ul className="mt-4 divide-y divide-line border-y border-line">
+        {project.members.map((member) => (
+          <li key={member.id} className="flex items-center justify-between gap-4 py-3">
+            <div className="min-w-0">
+              <p className="font-medium">{member.name}</p>
+              <p className="truncate text-sm text-muted">{member.email}</p>
+            </div>
+            {member.role === 'owner' ? (
+              <span className="text-sm text-muted">Owner</span>
+            ) : (
+              canManage && (
+                <Button
+                  variant="danger"
+                  aria-label={`Remove ${member.name}`}
+                  disabled={removeMember.isPending}
+                  onClick={() => remove(member)}
+                >
+                  Remove
+                </Button>
+              )
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4">
+        <ErrorMessage error={removeMember.error} />
+      </div>
+      {canManage && (
+        <form onSubmit={add} className="mt-6 space-y-4">
+          <Field
+            label="Add someone by email"
+            name="email"
+            type="email"
+            required
+            hint="They need a TraceDesk account first."
+            error={fieldError(addMember.error, 'email')}
+          />
+          <ErrorMessage error={addMember.error} />
+          <Button type="submit" variant="secondary" disabled={addMember.isPending}>
+            Add member
+          </Button>
+        </form>
+      )}
+    </section>
+  );
+}
+
+function Details({ project }) {
+  const navigate = useNavigate();
+  const path = `/projects/${project.id}`;
+  const update = useProjectAction(project.id, (changes) => api.patch(path, changes));
+  const archive = useProjectAction(project.id, () => api.post(`${path}/archive`));
+
+  const save = (event) => {
+    event.preventDefault();
+    update.mutate(Object.fromEntries(new FormData(event.currentTarget)));
+  };
+
+  const archiveProject = () => {
+    if (window.confirm(`Archive ${project.name}? This cannot be undone.`)) {
+      archive.mutate(undefined, { onSuccess: () => navigate('/') });
+    }
+  };
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold">Project details</h2>
+      <form onSubmit={save} className="mt-4 space-y-5">
+        <Field
+          label="Name"
+          name="name"
+          defaultValue={project.name}
+          required
+          minLength={3}
+          maxLength={100}
+          error={fieldError(update.error, 'name')}
+        />
+        <Field
+          label="Description"
+          name="description"
+          as="textarea"
+          rows={4}
+          maxLength={1000}
+          defaultValue={project.description}
+          error={fieldError(update.error, 'description')}
+        />
+        <ErrorMessage error={update.error} />
+        <div className="flex items-center gap-4">
+          <Button type="submit" disabled={update.isPending}>
+            Save changes
+          </Button>
+          {update.isSuccess && (
+            <span role="status" className="text-sm text-muted">
+              Saved
+            </span>
+          )}
+        </div>
+      </form>
+      <div className="mt-10 border-t border-line pt-6">
+        <p className="mb-4 text-sm text-muted">
+          Archiving makes the project read-only for everyone. There is no way to undo it yet.
+        </p>
+        <ErrorMessage error={archive.error} />
+        <Button variant="danger" disabled={archive.isPending} onClick={archiveProject}>
+          Archive project
+        </Button>
+      </div>
+    </section>
+  );
+}
+
+export function ProjectSettingsPage() {
+  const { project } = useOutletContext();
+  const canManage = project.role === 'owner' && !project.archivedAt;
+  return (
+    <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
+      <Members project={project} canManage={canManage} />
+      {canManage && <Details project={project} />}
+    </div>
+  );
+}

@@ -1,0 +1,189 @@
+import { useState } from 'react';
+import { Link, useOutletContext, useParams } from 'react-router';
+import { Button, ErrorMessage, Field, fieldError, QueryState } from '../../components/ui.jsx';
+import { api } from '../../services/api.js';
+import { formatDateTime } from '../../services/format.js';
+import { Activity, Comments } from './IssueFeeds.jsx';
+import { LEVELS, options } from './issueLabels.jsx';
+import { useIssue, useIssueAction } from './issueQueries.js';
+import { IssueWorkflow } from './IssueWorkflow.jsx';
+
+const useUpdateIssue = (issue) =>
+  useIssueAction(issue, (changes) => api.patch(`/issues/${issue.id}`, changes));
+
+function EditText({ issue, onDone }) {
+  const update = useUpdateIssue(issue);
+  const save = (event) => {
+    event.preventDefault();
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    const changes = Object.entries(form).filter(([key, value]) => value.trim() !== issue[key]);
+    if (changes.length === 0) onDone();
+    else update.mutate(Object.fromEntries(changes), { onSuccess: onDone });
+  };
+  return (
+    <form onSubmit={save} className="space-y-5">
+      <Field
+        label="Title"
+        name="title"
+        defaultValue={issue.title}
+        required
+        minLength={3}
+        maxLength={120}
+        error={fieldError(update.error, 'title')}
+      />
+      <Field
+        label="Details"
+        name="description"
+        as="textarea"
+        rows={8}
+        maxLength={5000}
+        defaultValue={issue.description}
+        error={fieldError(update.error, 'description')}
+      />
+      <ErrorMessage error={update.error} />
+      <div className="flex gap-3">
+        <Button type="submit" disabled={update.isPending}>
+          Save changes
+        </Button>
+        <Button variant="secondary" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function Properties({ issue, project, canEdit, canArchive }) {
+  const update = useUpdateIssue(issue);
+  const archive = useIssueAction(issue, (input) => api.post(`/issues/${issue.id}/archive`, input));
+  const isBusy = update.isPending || archive.isPending;
+  const isFormerMember =
+    issue.assignee && !project.members.some((member) => member.id === issue.assignee.id);
+
+  const select = (field) => ({
+    as: 'select',
+    value: issue[field],
+    disabled: !canEdit || isBusy,
+    onChange: (event) => update.mutate({ [field]: event.target.value }),
+  });
+
+  const saveDueDate = (event) => {
+    event.preventDefault();
+    update.mutate({ dueDate: new FormData(event.currentTarget).get('dueDate') || null });
+  };
+
+  const archiveIssue = () => {
+    if (window.confirm('Archive this issue? This cannot be undone.')) archive.mutate({});
+  };
+
+  return (
+    <section aria-label="Properties" className="space-y-5">
+      <Field
+        label="Assignee"
+        as="select"
+        value={issue.assignee?.id ?? ''}
+        disabled={!canEdit || isBusy}
+        onChange={(event) => update.mutate({ assignee: event.target.value || null })}
+      >
+        <option value="">Unassigned</option>
+        {isFormerMember && <option value={issue.assignee.id}>{issue.assignee.name}</option>}
+        {project.members.map((member) => (
+          <option key={member.id} value={member.id}>
+            {member.name}
+          </option>
+        ))}
+      </Field>
+      <Field label="Priority" {...select('priority')}>
+        {options(LEVELS)}
+      </Field>
+      <Field label="Severity" {...select('severity')}>
+        {options(LEVELS)}
+      </Field>
+      <form key={issue.dueDate} onSubmit={saveDueDate} className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <Field
+            label="Due date"
+            name="dueDate"
+            type="date"
+            defaultValue={issue.dueDate ?? ''}
+            disabled={!canEdit || isBusy}
+          />
+        </div>
+        {canEdit && (
+          <Button type="submit" variant="secondary" aria-label="Save due date" disabled={isBusy}>
+            Save
+          </Button>
+        )}
+      </form>
+      <ErrorMessage error={update.error ?? archive.error} />
+      {canArchive && (
+        <Button variant="danger" disabled={isBusy} onClick={archiveIssue}>
+          Archive issue
+        </Button>
+      )}
+    </section>
+  );
+}
+
+function IssueDetails({ issue, project, me }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const readOnly = Boolean(project.archivedAt || issue.archivedAt);
+  const canEdit = !readOnly && issue.status !== 'CLOSED';
+
+  return (
+    <article className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-14">
+      <div className="min-w-0 space-y-10">
+        {isEditing && canEdit ? (
+          <EditText issue={issue} onDone={() => setIsEditing(false)} />
+        ) : (
+          <div>
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">{issue.title}</h2>
+              {canEdit && (
+                <Button variant="secondary" onClick={() => setIsEditing(true)}>
+                  Edit
+                </Button>
+              )}
+            </div>
+            <p className="mt-2 text-sm text-muted">
+              Reported by {issue.reporter?.name}, {formatDateTime(issue.createdAt)}
+            </p>
+            {issue.archivedAt && <p className="mt-2 text-sm text-warn">This issue is archived.</p>}
+            <p className="mt-6 max-w-prose whitespace-pre-wrap wrap-anywhere">
+              {issue.description || <span className="text-muted">No details were given.</span>}
+            </p>
+          </div>
+        )}
+        <IssueWorkflow issue={issue} project={project} me={me} readOnly={readOnly} />
+        <Comments issue={issue} readOnly={readOnly} />
+      </div>
+      <aside className="space-y-10">
+        <Properties
+          issue={issue}
+          project={project}
+          canEdit={canEdit}
+          canArchive={!readOnly && project.role === 'owner'}
+        />
+        <Activity issue={issue} />
+      </aside>
+    </article>
+  );
+}
+
+export function IssuePage() {
+  const { issueId } = useParams();
+  const { me, project } = useOutletContext();
+  const query = useIssue(issueId);
+  return (
+    <>
+      <p className="mb-6 text-sm">
+        <Link to={`/projects/${project.id}/issues`} className="text-muted underline">
+          All issues
+        </Link>
+      </p>
+      <QueryState query={query}>
+        {(issue) => <IssueDetails key={issue.id} issue={issue} project={project} me={me} />}
+      </QueryState>
+    </>
+  );
+}
