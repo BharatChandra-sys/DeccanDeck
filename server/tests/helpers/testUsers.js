@@ -7,7 +7,7 @@ import { AUTH_COOKIE } from '../../src/utils/authToken.js';
 export async function createTestUser(name) {
   const email = `${name.toLowerCase()}@example.com`;
   const { id } = await User.create({ name, email, passwordHash: 'unused' });
-  const token = jwt.sign({}, process.env.JWT_SECRET, { subject: id, expiresIn: '1h' });
+  const token = jwt.sign({ v: 0 }, process.env.JWT_SECRET, { subject: id, expiresIn: '1h' });
 
   const send = (method, path, body) =>
     request(app)

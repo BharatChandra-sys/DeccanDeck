@@ -12,14 +12,19 @@ const cookieOptions = {
   path: '/api',
 };
 
-export function verifyToken(token) {
-  return jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }).sub;
+export function readSession(token) {
+  try {
+    const { sub, v } = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] });
+    return sub && Number.isInteger(v) ? { userId: sub, sessionVersion: v } : null;
+  } catch {
+    return null;
+  }
 }
 
-export function setAuthCookie(res, userId) {
-  const token = jwt.sign({}, env.JWT_SECRET, {
+export function setAuthCookie(res, user) {
+  const token = jwt.sign({ v: user.sessionVersion }, env.JWT_SECRET, {
     algorithm: 'HS256',
-    subject: userId,
+    subject: user.id,
     expiresIn: TOKEN_LIFETIME_SECONDS,
   });
   res.cookie(AUTH_COOKIE, token, { ...cookieOptions, maxAge: TOKEN_LIFETIME_SECONDS * 1000 });

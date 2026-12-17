@@ -16,8 +16,10 @@ const getMe = (token) => {
   return token === undefined ? req : req.set('Cookie', `${AUTH_COOKIE}=${token}`);
 };
 
+const tokenFrom = (res) => res.headers['set-cookie'][0].match(/=([^;]+)/)[1];
+
 const sign = (secret, options) =>
-  jwt.sign({}, secret, { subject: '507f1f77bcf86cd799439011', ...options });
+  jwt.sign({ v: 0 }, secret, { subject: '507f1f77bcf86cd799439011', ...options });
 
 beforeAll(startTestDatabase);
 
@@ -90,6 +92,42 @@ describe('sessions', () => {
     const res = await getMe(token);
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('UNAUTHENTICATED');
+  });
+
+  it('rejects tokens on every route after the user is deleted', async () => {
+    const token = tokenFrom(await post('register', alice));
+    expect((await getMe(token)).status).toBe(200);
+
+    await User.findOneAndDelete({ email: alice.email });
+
+    const me = await getMe(token);
+    expect(me.status).toBe(401);
+    expect(me.body.error.code).toBe('UNAUTHENTICATED');
+
+    const create = await request(app)
+      .post('/api/projects')
+      .set('X-Requested-With', 'TraceDesk')
+      .set('Cookie', `${AUTH_COOKIE}=${token}`)
+      .send({ name: 'Should not exist' });
+    expect(create.status).toBe(401);
+  });
+
+  it('rejects a copied token after logout', async () => {
+    const token = tokenFrom(await post('register', alice));
+    const logout = await request(app)
+      .post('/api/auth/logout')
+      .set('X-Requested-With', 'TraceDesk')
+      .set('Cookie', `${AUTH_COOKIE}=${token}`);
+    expect(logout.status).toBe(200);
+    expect((await getMe(token)).status).toBe(401);
+
+    const { email, password } = alice;
+    const newToken = tokenFrom(await post('login', { email, password }));
+    expect((await getMe(newToken)).status).toBe(200);
+  });
+
+  it('allows logout without a session', async () => {
+    expect((await post('logout')).status).toBe(200);
   });
 
   it('rejects state changes without the CSRF header', async () => {

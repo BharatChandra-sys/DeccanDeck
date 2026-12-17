@@ -7,14 +7,14 @@ const BCRYPT_ROUNDS = 12;
 // Compared against when the email is unknown, so response time does not reveal it.
 const DUMMY_HASH = bcrypt.hashSync('unused-placeholder', BCRYPT_ROUNDS);
 
-function toPublicUser(user) {
+export function toPublicUser(user) {
   return { id: user.id, name: user.name, email: user.email, createdAt: user.createdAt };
 }
 
 export async function registerUser({ name, email, password }) {
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   try {
-    return toPublicUser(await User.create({ name, email, passwordHash }));
+    return await User.create({ name, email, passwordHash });
   } catch (err) {
     if (err.code === 11000) {
       throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
@@ -29,11 +29,13 @@ export async function authenticateUser({ email, password }) {
   if (!user || !matches) {
     throw new AppError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password.');
   }
-  return toPublicUser(user);
+  return user;
 }
 
-export async function getUserById(userId) {
-  const user = await User.findById(userId);
-  if (!user) throw new AppError(401, 'UNAUTHENTICATED', 'Please sign in to continue.');
-  return toPublicUser(user);
+export function findSessionUser({ userId, sessionVersion }) {
+  return User.findOne({ _id: userId, sessionVersion });
+}
+
+export async function revokeSessions({ userId, sessionVersion }) {
+  await User.updateOne({ _id: userId, sessionVersion }, { $inc: { sessionVersion: 1 } });
 }
