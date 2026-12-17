@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
@@ -7,6 +8,7 @@ import { csrfProtection } from './middleware/csrfProtection.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestContext } from './middleware/requestContext.js';
 import { requireDatabase } from './middleware/requireDatabase.js';
+import { serveClient } from './middleware/serveClient.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { dashboardRoutes } from './routes/dashboardRoutes.js';
 import { healthRoutes } from './routes/healthRoutes.js';
@@ -30,6 +32,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/issues', issueRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+
+if (env.NODE_ENV === 'production') {
+  app.use(serveClient(fileURLToPath(new URL('../../client/dist', import.meta.url))));
+}
 
 app.use(notFoundHandler);
 app.use(errorHandler);
