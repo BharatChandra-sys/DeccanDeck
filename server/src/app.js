@@ -9,6 +9,7 @@ import { requestContext } from './middleware/requestContext.js';
 import { requireDatabase } from './middleware/requireDatabase.js';
 import { authRoutes } from './routes/authRoutes.js';
 import { healthRoutes } from './routes/healthRoutes.js';
+import { projectRoutes } from './routes/projectRoutes.js';
 
 export const app = express();
 
@@ -24,6 +25,7 @@ app.use('/health', healthRoutes);
 
 app.use('/api', csrfProtection, requireDatabase);
 app.use('/api/auth', authRoutes);
+app.use('/api/projects', projectRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
