@@ -34,7 +34,7 @@ const QUESTIONS = [
   ],
   [
     'Can I bring in issues from GitHub?',
-    'Yes. Owners and admins can open GitHub in a project, search a public repository and pick issues to import. Later changes on GitHub show up here, but nothing is sent back to GitHub.',
+    'Yes. Owners and admins can open GitHub in a project, search a repository and pick issues to import. Private repositories work once you connect your GitHub account. Later changes on GitHub show up here, but nothing is sent back to GitHub.',
   ],
   [
     'I archived something by mistake. Can I get it back?',

@@ -2,16 +2,30 @@
 
 A React app, one Express server and one MongoDB database. I didn't split it into services because a project this size doesn't need it.
 
+Online, the website is on Vercel and the server is on Render:
+
+```
+Browser
+   |
+Vercel -- the website
+   |  passes on /api requests
+Render -- Express
+   |
+MongoDB Atlas
+```
+
+The browser only ever talks to the Vercel address. That matters for the login cookie, which is `SameSite=Strict` and would not be sent to a different site.
+
 ## What happens to a request
 
 Take adding a member, `POST /api/projects/:projectId/members`:
 
 1. `requestContext` gives the request an ID. The same ID goes in the log and in the response.
 2. The security headers, CORS, JSON body and cookies are handled.
-3. `csrfProtection` checks for our custom header.
+3. `apiRateLimit` stops anyone who sends too many requests, and `csrfProtection` checks for our custom header.
 4. `requireDatabase` stops here with a 503 if MongoDB is down.
 5. `requireAuth` works out who is logged in.
-6. `projectAccess` checks that they are in the project, that they own it, and that it isn't archived.
+6. `projectAccess` checks that they are in the project, that their role allows it, and that it isn't archived.
 7. The controller validates the body and calls the service.
 8. The service applies the rules and saves.
 
@@ -30,31 +44,39 @@ Everything is in `server/src`.
 | `models` | Mongoose schemas |
 | `validators` | Zod schemas for what a request may contain |
 | `config` | Environment variables, logger, database connection |
-| `utils` | The error class and the login token code |
+| `utils` | Small shared pieces, such as the error class and the login token code |
+
+The scripts for backups and for setting up GitHub are in `server/scripts`.
 
 When something behaves wrongly, the service is usually the place to look first.
 
 ## Database
 
-**User**: name, email (unique), password hash, session version.
-
-**Project**: name, description, owner, list of members, archived date.
-
-**Issue**: title, details, project, reporter, assignee, severity, priority, status, due date, version.
-
-**Comment**: issue, author, text.
-
-**ActivityLog**: issue, who did it, what changed, request ID.
+| Collection | What it holds |
+|---|---|
+| `User` | Name, email (unique), password hash, session version, connected GitHub account |
+| `Project` | Name, description, owner, members, admins, viewers, labels, archived date |
+| `Issue` | Title, description, project, reporter, assignee, severity, priority, status, labels, due date, version, where it came from on GitHub |
+| `Comment` | Issue, author, text, when it was edited |
+| `ActivityLog` | Project, issue, who did it, what changed, request ID |
+| `Notification` | Who it is for, who caused it, what happened, when it was read. Deleted after 90 days |
+| `GithubRepo` | Which repositories a project follows, and how far it has read their changes |
 
 ## Decisions worth explaining
 
-**Roles aren't stored.** The owner is one field on the project, and everyone else in `members` is a member. Storing a role next to each person as well would mean two places that could disagree.
+**Roles belong to a project.** There is no administrator for the whole site, because one stolen password would then open every team's projects. The project stores its owner, its admins and its viewers. Anyone else in `members` is an ordinary member.
 
-**Two people saving at once.** Each project has a version number. If it changed after you loaded it, your save fails with a 409 instead of wiping out the other person's change.
+**Two people saving at once.** Each issue and project has a version number. If it changed after you loaded it, your save fails with a 409 instead of wiping out the other person's change.
 
 **History is saved with the change.** An issue and its history record are written in one transaction, so there is never a change without a record of it.
 
-**Archive, not delete.** An archived project can still be read, but not changed. There is no unarchive yet.
+**Archive, not delete.** An archived project or issue can still be read, but not changed. It can be restored later.
+
+**GitHub is only read.** Issues are copied into DeccanDesk, and later changes to their text are copied too. If the team has edited the text here, their version is kept. The status is never changed by GitHub, because that is the team's decision.
+
+**Asking GitHub for changes.** DeccanDesk checks while someone has the project open, at most once every 10 minutes for each repository. GitHub could also tell us about changes, but that needs a public address and wouldn't work on a developer's computer.
+
+**Backups are made by the server.** It uses the database connection it already has, so no extra program has to be installed.
 
 **Indexes are created on startup.** The unique email rule depends on an index, so the server creates it each time it connects.
 

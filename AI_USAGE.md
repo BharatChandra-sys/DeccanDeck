@@ -46,6 +46,59 @@ Its 20 tests were kept. All 99 server tests passed after the cleanup, which was 
 
 **What to take from it:** the tests were already passing before the review. They showed that it worked, not that the code was clean.
 
-## Next
+## 3. Reviewing the server before release with Code0
 
-More Code0 work will be added here after it has been done.
+Done on 19 December 2026.
+
+**What I asked:**
+
+> Act as a senior security and reliability engineer. Review the entire codebase for production-readiness gaps that are commonly missed during rapid prototyping. [...] List every missing safeguard with the exact file path and line number, and propose a plan to fix them before writing code.
+
+I asked it to check five areas: request limits, login and permission checks, input validation, errors and timeouts, and database safety.
+
+**What it produced:** a list of problems with file names, line numbers and a severity for each. Its summary said 28 issues, but the list itself has 34. It did not change any code.
+
+**True, and fixed:**
+
+| Code0 said | What was done |
+|---|---|
+| Most of the API has no request limit | Each logged-in person can now make 300 reads and 120 changes a minute. Without a login, the limit is per network address |
+| Database queries have no time limit | A query is stopped after 10 seconds, and a connection that stays silent for 30 seconds is closed |
+| Unread notifications have no index | Added |
+
+**Wrong, and rejected:**
+
+| Code0 said | What the code does |
+|---|---|
+| Old sessions stay valid after a password change | Changing the password raises the user's session version, and every request checks it |
+| A deleted user can keep using an old token | The user is looked up on every request |
+| A search like `(a+)+$` can freeze the server | Special characters are escaped first, so the search text is never run as a pattern |
+| A weak `JWT_SECRET` could be deployed | The server doesn't start with fewer than 32 characters. Code0 said so itself in the same point |
+| Loading members may expose password hashes | The hash is left out of every query unless the code asks for it |
+| A failed GitHub import leaves inconsistent data | An import is saved in one transaction, so it is saved completely or not at all. A unique index stops the same issue being imported twice |
+| Issue and comment text could run as HTML | React shows it as plain text, and nothing in the frontend inserts raw HTML |
+
+**True, but left as it is:**
+
+| Code0 said | Reason |
+|---|---|
+| `/api/about` is public | The login page uses it to decide whether to show the GitHub button. It only returns that and the version number |
+| Logout doesn't need a login | It can only end the session of the person sending it |
+| An index for archived issues is missing | The existing index on project and status already narrows the search, and few issues are archived |
+| No protection against a request sent twice, no circuit breaker for GitHub, no text index | Too much for a project of this size. The first one is listed as a known limitation in the README |
+
+**One more problem, found while fixing these:** failed logins were counted per network address. A whole class on one Wi-Fi network could have been locked out by a few wrong passwords. They are now counted per account and address, with 10 tries for an account and 100 for an address in 15 minutes. Code0 didn't report this one.
+
+**The tests:** two were added in `server/tests/rateLimit.test.js`. One checks that a person who floods the API is stopped while others can carry on. The other checks that failed logins on one account don't block a different account on the same network.
+
+**What to take from it:** Code0 was good at pointing to areas that had been forgotten. It was not reliable about how serious they were, or whether the problem was there at all. It didn't connect the files with each other: it reported the password problem without reading the code that changes the password. Every point had to be checked before acting on it.
+
+The checking and the fixes were done with Claude Code.
+
+## Summary
+
+| | Code0 helped with | Result |
+|---|---|---|
+| 1 | Reviewing the login code | Two security bugs fixed, three tests added |
+| 2 | Building comments | A working feature with 20 tests, cleaned up after review |
+| 3 | Reviewing the server | Three gaps closed, two tests added |

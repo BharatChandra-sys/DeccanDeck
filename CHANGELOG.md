@@ -1,0 +1,32 @@
+# Changelog
+
+Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
+
+## 1.1.0 (19 December 2026)
+
+### Added
+- Home page with your work, deadlines and updates from every project
+- My issues, Notifications, and Search across projects
+- Calendar of due dates, and Reports for the last eight weeks
+- Labels on issues, with a filter
+- Account page to change your name, password and theme
+- Help page
+- Sign in with GitHub, and import issues from private repositories
+- Editing and deleting comments
+- Restoring archived projects and issues, and leaving a project
+- A limit on how many requests one person can send per minute
+- A 10 second limit on database queries
+
+### Changed
+- Members and Settings are separate pages
+- New logo, and the same text sizes and spacing on every page
+- Failed logins are counted per account, so one person's mistakes don't lock out everyone on the same network
+- The website runs on port 5174 during development. It was 5173
+
+## 1.0.0 (17 December 2026)
+
+- Accounts, projects, issues, comments and activity history
+- Issue board, overview page, search and filters
+- Import from public GitHub repositories, with regular updates
+- Owner, Admin, Member and Viewer roles
+- Daily log files, and database backups that can be checked and restored
