@@ -4,13 +4,14 @@ import { logger } from './logger.js';
 mongoose.set('bufferCommands', false);
 mongoose.set('autoCreate', false);
 mongoose.set('autoIndex', false);
+mongoose.set('maxTimeMS', 10_000);
 
 mongoose.connection.on('connected', () => logger.info('MongoDB connected'));
 mongoose.connection.on('disconnected', () => logger.warn('MongoDB disconnected'));
 mongoose.connection.on('error', (err) => logger.error({ err }, 'MongoDB connection error'));
 
 export async function connectDatabase(uri) {
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000, socketTimeoutMS: 30_000 });
   await Promise.all(Object.values(mongoose.models).map((model) => model.createIndexes()));
 }
 

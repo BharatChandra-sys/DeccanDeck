@@ -32,7 +32,7 @@ describe('registration', () => {
     const res = await post('register', { ...alice, email: ' Alice@Example.com ' });
     expect(res.status).toBe(201);
     expect(res.body.data.user.email).toBe('alice@example.com');
-    expect(res.text).not.toMatch(/password/i);
+    expect(res.text.replace('"hasPassword":true', '')).not.toMatch(/password|\$2[aby]\$/i);
 
     const cookie = res.headers['set-cookie'][0];
     expect(cookie).toContain('HttpOnly');

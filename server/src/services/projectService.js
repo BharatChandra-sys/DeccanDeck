@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { FINISHED_STATUSES, Issue } from '../models/Issue.js';
 import { Project } from '../models/Project.js';
 import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
@@ -28,7 +29,7 @@ export async function getProjectForMember(projectId, userId) {
 }
 
 // Saves a project change and its activity record together, or not at all.
-async function saveProject(context, action, changes, alsoDo) {
+export async function saveProject(context, action, changes, alsoDo) {
   await mongoose.connection.transaction(async (session) => {
     await context.project.save({ session });
     await alsoDo?.(session);
@@ -42,6 +43,20 @@ export async function createProject({ userId, requestId }, { name, description }
   return toSummary(project, userId);
 }
 
+async function countOpenIssues(projects) {
+  const counts = await Issue.aggregate([
+    {
+      $match: {
+        project: { $in: projects.map((project) => project._id) },
+        archivedAt: null,
+        status: { $nin: FINISHED_STATUSES },
+      },
+    },
+    { $group: { _id: '$project', count: { $sum: 1 } } },
+  ]);
+  return new Map(counts.map(({ _id, count }) => [String(_id), count]));
+}
+
 export async function listProjects(userId, { page, limit, archived }) {
   const filter = { members: userId, archivedAt: archived ? { $ne: null } : null };
   const [projects, total] = await Promise.all([
@@ -51,8 +66,12 @@ export async function listProjects(userId, { page, limit, archived }) {
       .limit(limit),
     Project.countDocuments(filter),
   ]);
+  const openIssues = await countOpenIssues(projects);
   return {
-    projects: projects.map((project) => toSummary(project, userId)),
+    projects: projects.map((project) => ({
+      ...toSummary(project, userId),
+      openIssues: openIssues.get(project.id) ?? 0,
+    })),
     pagination: paginationResult({ page, limit }, total),
   };
 }
@@ -65,7 +84,10 @@ export async function getProjectDetails(project, userId) {
     email: user.email,
     role: roleOf(project, user.id),
   }));
-  return { ...toSummary(project, userId), members };
+  const labels = project.labels
+    .map(({ id, name, color }) => ({ id, name, color }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  return { ...toSummary(project, userId), members, labels };
 }
 
 export async function updateProject(context, input) {
@@ -80,6 +102,16 @@ export async function archiveProject(context) {
   const { project, userId } = context;
   project.archivedAt = new Date();
   await saveProject(context, 'PROJECT_ARCHIVED');
+  return toSummary(project, userId);
+}
+
+export async function restoreProject(context) {
+  const { project, userId } = context;
+  if (!project.archivedAt) {
+    throw new AppError(409, 'PROJECT_NOT_ARCHIVED', 'This project is not archived.');
+  }
+  project.archivedAt = null;
+  await saveProject(context, 'PROJECT_RESTORED');
   return toSummary(project, userId);
 }
 
@@ -130,6 +162,15 @@ export async function changeRole(context, memberId, role) {
   return getProjectDetails(project, userId);
 }
 
+async function takeOut(context, member, action) {
+  const { project } = context;
+  project.members.pull(member);
+  setRole(project, member, null);
+  await saveProject(context, action, { member }, (session) =>
+    unassignOpenIssues(context, member, session),
+  );
+}
+
 export async function removeMember(context, memberId) {
   const { project, userId } = context;
   if (project.owner.equals(memberId)) {
@@ -137,10 +178,15 @@ export async function removeMember(context, memberId) {
   }
   const { member, role } = findMember(project, memberId);
   assertCanManage(project, userId, role);
-  project.members.pull(memberId);
-  setRole(project, memberId, null);
-  await saveProject(context, 'MEMBER_REMOVED', { member }, (session) =>
-    unassignOpenIssues(context, memberId, session),
-  );
+  await takeOut(context, member, 'MEMBER_REMOVED');
   return getProjectDetails(project, userId);
+}
+
+export async function leaveProject(context) {
+  const { project, userId } = context;
+  const { member, role } = findMember(project, userId);
+  if (role === 'owner') {
+    throw new AppError(409, 'OWNER_NOT_REMOVABLE', 'The owner cannot leave their own project.');
+  }
+  await takeOut(context, member, 'MEMBER_LEFT');
 }

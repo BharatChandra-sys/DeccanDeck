@@ -1,11 +1,13 @@
 import { ActivityLog } from '../models/ActivityLog.js';
 import { User } from '../models/User.js';
 import { paginationResult } from '../utils/pagination.js';
+import { notifyAboutActivity } from './notificationService.js';
 
 const toPerson = (user) => (user ? { id: String(user._id), name: user.name } : null);
 
 // issue is null for changes to the project itself.
-export async function recordActivity(entries, { project, userId, requestId }, issue, session) {
+export async function recordActivity(entries, context, issue, session) {
+  const { project, userId, requestId } = context;
   await ActivityLog.create(
     entries.map((entry) => ({
       ...entry,
@@ -16,12 +18,14 @@ export async function recordActivity(entries, { project, userId, requestId }, is
     })),
     { session, ordered: true },
   );
+  await notifyAboutActivity(entries, context, issue, session);
 }
 
 const PEOPLE_IN = {
   ASSIGNEE_CHANGED: ['from', 'to'],
   MEMBER_ADDED: ['member'],
   MEMBER_REMOVED: ['member'],
+  MEMBER_LEFT: ['member'],
   MEMBER_ROLE_CHANGED: ['member'],
 };
 

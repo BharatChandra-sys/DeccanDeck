@@ -25,7 +25,7 @@ function Steps({ status }) {
             className={`block h-1.5 rounded-xs ${index <= current ? 'bg-accent' : 'bg-line'}`}
           />
           <span
-            className={`mt-2 block text-xs sm:text-sm ${
+            className={`mt-2 block text-caption sm:text-small ${
               key === status ? 'font-semibold' : 'text-muted'
             }`}
           >
@@ -75,7 +75,7 @@ export function IssueWorkflow({ issue, project, me, readOnly }) {
             </Button>
           ))}
           {!readOnly && moves.length === 0 && (
-            <p className="text-sm text-muted">{WAITING_FOR[issue.status]}</p>
+            <p className="text-small text-muted">{WAITING_FOR[issue.status]}</p>
           )}
         </div>
       )}

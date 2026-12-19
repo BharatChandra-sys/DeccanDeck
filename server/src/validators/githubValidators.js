@@ -25,6 +25,11 @@ const searchFields = {
   page: z.coerce.number().int().min(1).max(MAX_PAGE).default(1),
 };
 
+export const callbackSchema = z.object({
+  code: z.string().min(1).max(200),
+  state: z.string().min(1).max(200),
+});
+
 export const previewSchema = z.strictObject(searchFields);
 
 export const importSchema = z.strictObject({

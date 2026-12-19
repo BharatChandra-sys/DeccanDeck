@@ -14,7 +14,7 @@ export function OfflineBanner() {
   return (
     <div role="status" aria-label="Connection">
       {!isOnline && (
-        <p className="bg-danger px-5 py-2 text-center text-sm font-medium text-on-accent">
+        <p className="bg-danger px-4 py-2 text-center text-small font-medium text-on-accent">
           You are offline. What you see may be out of date, and changes cannot be saved.
         </p>
       )}

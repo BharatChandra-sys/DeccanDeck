@@ -7,6 +7,19 @@ import {
 } from '@tanstack/react-query';
 import { api } from '../../services/api.js';
 
+// Everything on screen that can change together with an issue.
+const refreshIssue = (queryClient, projectId, issueId) =>
+  Promise.all(
+    [
+      ['my'],
+      ['projects'],
+      ['issues', projectId],
+      ['dashboard', projectId],
+      ['activity', 'project', projectId],
+      ...(issueId ? [['activity', issueId], ['comments', issueId]] : []),
+    ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+  );
+
 export const useIssues = (projectId, search) =>
   useQuery({
     queryKey: ['issues', projectId, search],
@@ -34,11 +47,7 @@ export function useCreateIssue(projectId) {
   return useMutation({
     mutationFn: (input) => api.post(`/projects/${projectId}/issues`, input),
     meta: { success: 'Issue reported' },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['issues', projectId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', projectId] });
-      queryClient.invalidateQueries({ queryKey: ['activity', 'project', projectId] });
-    },
+    onSuccess: () => refreshIssue(queryClient, projectId),
   });
 }
 
@@ -50,11 +59,7 @@ export function useIssueAction(issue, send, success) {
     onSuccess: ({ issue: updated }) => queryClient.setQueryData(['issue', issue.id], updated),
     onError: () => queryClient.invalidateQueries({ queryKey: ['issue', issue.id] }),
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: ['activity', issue.id] });
-      queryClient.invalidateQueries({ queryKey: ['activity', 'project', issue.projectId] });
-      queryClient.invalidateQueries({ queryKey: ['comments', issue.id] });
-      queryClient.invalidateQueries({ queryKey: ['issues', issue.projectId] });
-      queryClient.invalidateQueries({ queryKey: ['dashboard', issue.projectId] });
+      refreshIssue(queryClient, issue.projectId, issue.id);
     },
   });
 }
@@ -70,23 +75,18 @@ export function useMoveIssue(projectId) {
       }),
     meta: { success: 'Status updated' },
     onSettled: (data, error, { issue }) =>
-      Promise.all(
-        [
-          ['issues', projectId],
-          ['dashboard', projectId],
-          ['issue', issue.id],
-          ['activity', issue.id],
-          ['activity', 'project', projectId],
-        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-      ),
+      Promise.all([
+        refreshIssue(queryClient, projectId, issue.id),
+        queryClient.invalidateQueries({ queryKey: ['issue', issue.id] }),
+      ]),
   });
 }
 
-export function useAddComment(issueId) {
+export function useCommentAction(issue, send, success) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (content) => api.post(`/issues/${issueId}/comments`, { content }),
-    meta: { success: 'Comment posted' },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['comments', issueId] }),
+    mutationFn: send,
+    meta: { success },
+    onSuccess: () => refreshIssue(queryClient, issue.projectId, issue.id),
   });
 }

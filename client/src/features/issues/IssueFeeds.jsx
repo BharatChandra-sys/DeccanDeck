@@ -1,6 +1,20 @@
-import { Avatar, Button, ErrorMessage, Field, QueryState, TimeAgo } from '../../components/ui.jsx';
+import { useState } from 'react';
+import {
+  Avatar,
+  Button,
+  ConfirmButton,
+  ErrorMessage,
+  Field,
+  QueryState,
+  TimeAgo,
+} from '../../components/ui.jsx';
+import { api } from '../../services/api.js';
+import { canActAs } from '../projects/roles.js';
 import { actorName, describeActivity } from './describeActivity.js';
-import { useAddComment, useIssueFeed } from './issueQueries.js';
+import { useCommentAction, useIssueFeed } from './issueQueries.js';
+
+const linkClass =
+  'min-h-8 text-small font-medium text-muted underline hover:text-ink disabled:opacity-60';
 
 function MoreButton({ query, children }) {
   if (!query.hasNextPage) return null;
@@ -15,9 +29,100 @@ function MoreButton({ query, children }) {
   );
 }
 
-export function Comments({ issue, readOnly }) {
+function EditComment({ issue, comment, onDone }) {
+  const update = useCommentAction(
+    issue,
+    (content) => api.patch(`/issues/${issue.id}/comments/${comment.id}`, { content }),
+    'Comment saved',
+  );
+  const save = (event) => {
+    event.preventDefault();
+    update.mutate(new FormData(event.currentTarget).get('content'), { onSuccess: onDone });
+  };
+  return (
+    <form onSubmit={save} className="mt-2 space-y-3">
+      <Field
+        label="Edit your comment"
+        name="content"
+        as="textarea"
+        rows={3}
+        required
+        maxLength={2000}
+        defaultValue={comment.content}
+        autoFocus
+      />
+      <ErrorMessage error={update.error} />
+      <div className="flex gap-3">
+        <Button type="submit" disabled={update.isPending}>
+          Save
+        </Button>
+        <Button variant="secondary" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+function CommentItem({ issue, comment, canEdit, canDelete }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const remove = useCommentAction(
+    issue,
+    () => api.delete(`/issues/${issue.id}/comments/${comment.id}`),
+    'Comment deleted',
+  );
+  return (
+    <li className="flex gap-3">
+      <Avatar name={comment.author.name} />
+      <div className="min-w-0 flex-1 pt-1">
+        <p className="text-small">
+          <span className="font-medium">{comment.author.name}</span>{' '}
+          <span className="text-muted">
+            <TimeAgo value={comment.createdAt} />
+            {comment.editedAt && ', edited'}
+          </span>
+        </p>
+        {isEditing ? (
+          <EditComment issue={issue} comment={comment} onDone={() => setIsEditing(false)} />
+        ) : (
+          <>
+            <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{comment.content}</p>
+            {(canEdit || canDelete) && (
+              <div className="mt-1 flex gap-4">
+                {canEdit && (
+                  <button type="button" onClick={() => setIsEditing(true)} className={linkClass}>
+                    Edit comment
+                  </button>
+                )}
+                {canDelete && (
+                  <ConfirmButton
+                    className={linkClass}
+                    disabled={remove.isPending}
+                    title="Delete this comment?"
+                    message="It is removed for everyone and cannot be brought back. The history will show that a comment was deleted."
+                    confirmLabel="Yes, delete it"
+                    onConfirm={() => remove.mutate()}
+                  >
+                    Delete comment
+                  </ConfirmButton>
+                )}
+              </div>
+            )}
+            <ErrorMessage error={remove.error} />
+          </>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function Comments({ issue, project, me, readOnly }) {
   const comments = useIssueFeed('comments', issue.id);
-  const addComment = useAddComment(issue.id);
+  const addComment = useCommentAction(
+    issue,
+    (content) => api.post(`/issues/${issue.id}/comments`, { content }),
+    'Comment posted',
+  );
 
   const submit = (event) => {
     event.preventDefault();
@@ -27,32 +132,29 @@ export function Comments({ issue, readOnly }) {
 
   return (
     <section>
-      <h3 className="text-lg font-semibold">Comments</h3>
+      <h3 className="text-card">Comments</h3>
       <QueryState query={comments}>
         {({ pages }) => {
           const items = pages.flatMap((page) => page.comments);
           return (
             <div className="mt-4 space-y-6">
               {items.length === 0 && (
-                <p className="text-sm text-muted">
+                <p className="text-small text-muted">
                   No comments yet.
                   {!readOnly && ' Add what you have tried, or ask the reporter for more details.'}
                 </p>
               )}
               <ul className="space-y-6">
                 {items.map((comment) => (
-                  <li key={comment.id} className="flex gap-3">
-                    <Avatar name={comment.author.name} />
-                    <div className="min-w-0 pt-1">
-                      <p className="text-sm">
-                        <span className="font-medium">{comment.author.name}</span>{' '}
-                        <span className="text-muted">
-                          <TimeAgo value={comment.createdAt} />
-                        </span>
-                      </p>
-                      <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{comment.content}</p>
-                    </div>
-                  </li>
+                  <CommentItem
+                    key={comment.id}
+                    issue={issue}
+                    comment={comment}
+                    canEdit={!readOnly && comment.author.id === me.id}
+                    canDelete={
+                      !readOnly && (comment.author.id === me.id || canActAs(project, 'admin'))
+                    }
+                  />
                 ))}
               </ul>
               <MoreButton query={comments}>Show later comments</MoreButton>
@@ -77,7 +179,7 @@ export function Activity({ issue }) {
   const activity = useIssueFeed('activity', issue.id);
   return (
     <section>
-      <h3 className="text-lg font-semibold">History</h3>
+      <h3 className="text-card">History</h3>
       <QueryState query={activity}>
         {({ pages }) => (
           <div className="mt-4 space-y-5">
@@ -85,7 +187,7 @@ export function Activity({ issue }) {
               {pages
                 .flatMap((page) => page.activity)
                 .map((log) => (
-                  <li key={log.id} className="text-sm">
+                  <li key={log.id} className="text-small">
                     <p className="wrap-anywhere">
                       <span className="font-medium">{actorName(log)}</span>{' '}
                       {describeActivity(log)}

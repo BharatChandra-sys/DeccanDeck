@@ -43,7 +43,7 @@ export function IssueDescription({ text }) {
             <pre
               key={index}
               tabIndex={0}
-              className="overflow-x-auto rounded-md bg-raised p-4 font-mono text-sm whitespace-pre"
+              className="overflow-x-auto rounded-md bg-raised p-4 font-mono text-small whitespace-pre"
             >
               {part.trimEnd()}
             </pre>
@@ -65,7 +65,7 @@ export function IssueDescription({ text }) {
           type="button"
           aria-expanded={isOpen}
           onClick={() => setIsOpen(!isOpen)}
-          className="mt-3 min-h-8 text-sm font-medium text-accent underline"
+          className="mt-3 min-h-8 text-small font-medium text-accent underline"
         >
           {isOpen ? 'Show less' : 'Show all details'}
         </button>

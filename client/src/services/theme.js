@@ -1,24 +1,44 @@
-const KEY = 'deccandesk-theme';
 export const THEMES = ['system', 'light', 'dark'];
+export const ACCENTS = ['green', 'blue', 'plum', 'graphite'];
 
-export function getTheme() {
+const listeners = new Set();
+
+function setting(key, attribute, choices) {
+  let current = choices[0];
   try {
-    const saved = localStorage.getItem(KEY);
-    return THEMES.includes(saved) ? saved : 'system';
+    const saved = localStorage.getItem(key);
+    if (choices.includes(saved)) current = saved;
   } catch {
-    return 'system';
+    // Private windows can block storage. The choice then lasts until the page is closed.
   }
+  const apply = () => {
+    document.documentElement.dataset[attribute] = current;
+  };
+  apply();
+  return {
+    get: () => current,
+    save(next) {
+      current = next;
+      apply();
+      for (const listener of listeners) listener();
+      try {
+        localStorage.setItem(key, next);
+      } catch {
+        // See above.
+      }
+    },
+  };
 }
 
-export function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-}
+const theme = setting('deccandesk-theme', 'theme', THEMES);
+const accent = setting('deccandesk-accent', 'accent', ACCENTS);
 
-export function saveTheme(theme) {
-  applyTheme(theme);
-  try {
-    localStorage.setItem(KEY, theme);
-  } catch {
-    // Private windows can block storage. The theme still applies to this page.
-  }
+export const getTheme = theme.get;
+export const saveTheme = theme.save;
+export const getAccent = accent.get;
+export const saveAccent = accent.save;
+
+export function subscribe(listener) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 }

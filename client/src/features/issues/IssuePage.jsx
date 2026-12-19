@@ -16,6 +16,8 @@ import { api } from '../../services/api.js';
 import { formatDate } from '../../services/format.js';
 import { assignableMembers, canActAs } from '../projects/roles.js';
 import { Activity, Comments } from './IssueFeeds.jsx';
+import { IssueLabels, LabelPicker } from './LabelChip.jsx';
+import { useTitle } from '../../services/useTitle.js';
 import { IssueDescription } from './IssueDescription.jsx';
 import { isOverdue, LEVELS, options, PriorityIcon, StatusBadge } from './issueLabels.jsx';
 import { useIssue, useIssueAction } from './issueQueries.js';
@@ -27,7 +29,7 @@ const useUpdateIssue = (issue) =>
 function GithubSource({ issue }) {
   const { repo, number, author, state, url } = issue.github;
   return (
-    <div className="mt-4 space-y-2 rounded-md bg-raised px-4 py-3 text-sm">
+    <div className="mt-4 space-y-2 rounded-md bg-raised px-4 py-3 text-small">
       <p className="wrap-anywhere">
         Imported from{' '}
         <a
@@ -100,6 +102,12 @@ function Properties({ issue, project, canEdit, canArchive }) {
     (input) => api.post(`/issues/${issue.id}/archive`, input),
     'Issue archived',
   );
+  const toggleLabel = (id) => {
+    const known = issue.labels.filter((other) => project.labels.some((label) => label.id === other));
+    update.mutate({
+      labels: known.includes(id) ? known.filter((other) => other !== id) : [...known, id],
+    });
+  };
   const isBusy = update.isPending || archive.isPending;
   const isFormerMember =
     issue.assignee && !project.members.some((member) => member.id === issue.assignee.id);
@@ -155,12 +163,32 @@ function Properties({ issue, project, canEdit, canArchive }) {
           </Button>
         )}
       </form>
+      {canEdit && (project.labels.length > 0 || canActAs(project, 'admin')) && (
+        <fieldset>
+          <legend className="mb-2 text-small font-medium">Labels</legend>
+          {project.labels.length > 0 ? (
+            <LabelPicker
+              labels={project.labels}
+              value={issue.labels}
+              onToggle={toggleLabel}
+              disabled={isBusy}
+            />
+          ) : (
+            <Link
+              to={`/projects/${project.id}/settings/labels`}
+              className="inline-flex min-h-6 items-center text-small text-accent underline"
+            >
+              Create labels for this project
+            </Link>
+          )}
+        </fieldset>
+      )}
       <ErrorMessage error={update.error ?? archive.error} />
       {canArchive && (
         <ConfirmButton
           disabled={isBusy}
           title="Archive this issue?"
-          message="It will leave the issue list and can no longer be changed. This cannot be undone."
+          message="It will leave the issue list, and nobody can change it until an admin restores it."
           confirmLabel="Yes, archive it"
           onConfirm={() => archive.mutate({})}
         >
@@ -171,7 +199,27 @@ function Properties({ issue, project, canEdit, canArchive }) {
   );
 }
 
+function ArchivedNote({ issue, project }) {
+  const restore = useIssueAction(
+    issue,
+    (input) => api.post(`/issues/${issue.id}/restore`, input),
+    'Issue restored',
+  );
+  return (
+    <div className="mt-4 space-y-3 rounded-md bg-raised px-4 py-3 text-small">
+      <p>This issue is archived. You can read it, not change it.</p>
+      <ErrorMessage error={restore.error} />
+      {canActAs(project, 'admin') && (
+        <Button variant="secondary" disabled={restore.isPending} onClick={() => restore.mutate({})}>
+          Restore issue
+        </Button>
+      )}
+    </div>
+  );
+}
+
 function IssueDetails({ issue, project, me }) {
+  useTitle(issue.title);
   const [isEditing, setIsEditing] = useState(false);
   const readOnly = !canActAs(project, 'member') || Boolean(issue.archivedAt);
   const canEdit = !readOnly && issue.status !== 'CLOSED';
@@ -179,20 +227,20 @@ function IssueDetails({ issue, project, me }) {
   return (
     <article className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="min-w-0 space-y-6">
-        <div className={`${cardClass} space-y-8 p-5 sm:p-6`}>
+        <div className={`${cardClass} space-y-6 p-5 sm:p-6`}>
           {isEditing && canEdit ? (
             <EditText issue={issue} onDone={() => setIsEditing(false)} />
           ) : (
             <div>
               <div className="flex items-start justify-between gap-4">
-                <h2 className="text-xl font-semibold tracking-tight wrap-anywhere">{issue.title}</h2>
+                <h2 className="text-section wrap-anywhere">{issue.title}</h2>
                 {canEdit && (
                   <Button variant="secondary" onClick={() => setIsEditing(true)}>
                     Edit
                   </Button>
                 )}
               </div>
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-small text-muted">
                 <StatusBadge status={issue.status} />
                 <span className="flex items-center gap-2">
                   <PriorityIcon value={issue.priority} />
@@ -208,11 +256,12 @@ function IssueDetails({ issue, project, me }) {
                   </span>
                 )}
               </div>
-              <p className="mt-3 text-sm text-muted">
+              <p className="mt-3 text-small text-muted">
                 {issue.github ? 'Added' : 'Reported'} by {issue.reporter?.name}, <TimeAgo value={issue.createdAt} />
               </p>
               {issue.github && <GithubSource issue={issue} />}
-              {issue.archivedAt && <p className="mt-2 text-sm text-warn">This issue is archived.</p>}
+              <IssueLabels issue={issue} labels={project.labels} className="mt-3" />
+              {issue.archivedAt && <ArchivedNote issue={issue} project={project} />}
             </div>
           )}
           <IssueWorkflow issue={issue} project={project} me={me} readOnly={readOnly} />
@@ -223,7 +272,7 @@ function IssueDetails({ issue, project, me }) {
           )}
         </div>
         <div className={`${cardClass} p-5 sm:p-6`}>
-          <Comments issue={issue} readOnly={readOnly} />
+          <Comments issue={issue} project={project} me={me} readOnly={readOnly} />
         </div>
       </div>
       <aside className="space-y-6">
@@ -247,7 +296,7 @@ export function IssuePage() {
   const query = useIssue(issueId);
   return (
     <>
-      <p className="mb-4 text-sm">
+      <p className="mb-4 text-small">
         <Link to={`/projects/${project.id}/issues`} className="inline-flex min-h-8 items-center gap-1.5 font-medium text-muted hover:text-ink">
           <Icon name="back" className="size-4" />
           Back to issues

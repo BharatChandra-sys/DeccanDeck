@@ -1,10 +1,25 @@
 import * as commentService from '../services/commentService.js';
-import { createCommentSchema, listCommentsSchema } from '../validators/commentValidators.js';
+import { commentSchema, listCommentsSchema } from '../validators/commentValidators.js';
+import { objectIdSchema } from '../validators/commonValidators.js';
+
+const contextOf = ({ project, issue, userId, id }) => ({ project, issue, userId, requestId: id });
 
 export async function createComment(req, res) {
-  const input = createCommentSchema.parse(req.body);
-  const comment = await commentService.createComment(req.issue, req.userId, input);
+  const input = commentSchema.parse(req.body);
+  const comment = await commentService.createComment(contextOf(req), input);
   res.status(201).json({ success: true, data: { comment } });
+}
+
+export async function updateComment(req, res) {
+  const commentId = objectIdSchema.parse(req.params.commentId);
+  const input = commentSchema.parse(req.body);
+  const comment = await commentService.updateComment(contextOf(req), commentId, input);
+  res.json({ success: true, data: { comment } });
+}
+
+export async function deleteComment(req, res) {
+  await commentService.deleteComment(contextOf(req), objectIdSchema.parse(req.params.commentId));
+  res.json({ success: true, data: null });
 }
 
 export async function listComments(req, res) {

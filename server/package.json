@@ -1,12 +1,13 @@
 {
   "name": "deccandesk-server",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "test": "vitest run",
+    "github:setup": "node scripts/github-app.js",
     "backup": "node scripts/backup.js create",
     "backup:list": "node scripts/backup.js list",
     "backup:check": "node scripts/backup.js check",

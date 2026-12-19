@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router';
 import { Avatar, cardClass, ErrorMessage, Modal, QueryState } from '../../components/ui.jsx';
-import { formatDate } from '../../services/format.js';
+import { formatDayMonth } from '../../services/format.js';
 import { canActAs } from '../projects/roles.js';
 import { isOverdue, PriorityIcon, STATUSES, StatusIcon } from './issueLabels.jsx';
 import { availableMoves } from './issueMoves.js';
 import { useIssues, useMoveIssue } from './issueQueries.js';
+import { IssueLabels } from './LabelChip.jsx';
 import { ReasonForm } from './ReasonForm.jsx';
 
 const COLUMN_LIMIT = 50;
 
-function BoardCard({ issue, moves, isDragging, isBusy, onMove, onDragStart, onDragEnd }) {
+function BoardCard({ issue, labels, moves, isDragging, isBusy, onMove, onDragStart, onDragEnd }) {
   const canDrag = moves.length > 0 && !isBusy;
   return (
     <li
@@ -26,24 +27,25 @@ function BoardCard({ issue, moves, isDragging, isBusy, onMove, onDragStart, onDr
       <Link
         to={`/projects/${issue.projectId}/issues/${issue.id}`}
         draggable={false}
-        className="text-sm font-medium wrap-anywhere hover:underline"
+        className="inline-block min-h-6 text-small font-medium wrap-anywhere hover:underline"
       >
         {issue.title}
       </Link>
       {issue.github && (
-        <p className="mt-1 text-xs text-muted wrap-anywhere">
+        <p className="mt-1 text-caption text-muted wrap-anywhere">
           {issue.github.repo} #{issue.github.number}
           {issue.github.state === 'closed' && (
             <span className="font-medium text-warn">. Closed on GitHub</span>
           )}
         </p>
       )}
-      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
-        <span className="flex min-w-0 items-center gap-2">
+      <IssueLabels issue={issue} labels={labels} className="mt-2" />
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-caption text-muted">
+        <span className="flex items-center gap-2">
           <PriorityIcon value={issue.priority} />
           {issue.dueDate && (
-            <span className={isOverdue(issue) ? 'font-medium text-danger' : ''}>
-              {isOverdue(issue) ? 'Overdue' : `Due ${formatDate(issue.dueDate)}`}
+            <span className={`whitespace-nowrap ${isOverdue(issue) ? 'font-medium text-danger' : ''}`}>
+              {isOverdue(issue) ? 'Overdue' : `Due ${formatDayMonth(issue.dueDate)}`}
             </span>
           )}
         </span>
@@ -65,7 +67,7 @@ function BoardCard({ issue, moves, isDragging, isBusy, onMove, onDragStart, onDr
               disabled={isBusy}
               aria-label={`${move.label}: ${issue.title}`}
               onClick={() => onMove(move)}
-              className="min-h-8 rounded-md bg-raised px-2.5 text-xs font-medium hover:bg-accent-soft disabled:opacity-50"
+              className="min-h-8 rounded-md bg-raised px-2.5 text-caption font-medium hover:bg-accent-soft disabled:opacity-50"
             >
               {move.label}
             </button>
@@ -105,7 +107,7 @@ function Column({ status, project, me, dragged, setDragged, isBusy, onMove }) {
         drop ? 'border-dashed border-accent' : 'border-transparent'
       } ${isOver ? 'bg-accent-soft' : ''}`}
     >
-      <h3 className="flex items-center gap-2 px-1 py-2 text-sm font-semibold">
+      <h3 className="flex items-center gap-2 px-1 py-2 text-small font-semibold">
         <StatusIcon status={status} />
         {STATUSES[status]}
         <span className="ml-auto font-normal tabular-nums text-muted">
@@ -122,6 +124,7 @@ function Column({ status, project, me, dragged, setDragged, isBusy, onMove }) {
                   <BoardCard
                     key={issue.id}
                     issue={issue}
+                    labels={project.labels}
                     moves={moves}
                     isDragging={dragged?.issue.id === issue.id}
                     isBusy={isBusy}
@@ -132,11 +135,11 @@ function Column({ status, project, me, dragged, setDragged, isBusy, onMove }) {
                 );
               })}
             </ul>
-            {issues.length === 0 && <p className="px-1 py-4 text-sm text-muted">No issues</p>}
+            {issues.length === 0 && <p className="px-1 py-4 text-small text-muted">No issues</p>}
             {pagination.total > COLUMN_LIMIT && (
               <Link
                 to={`/projects/${project.id}/issues?state=all&status=${status}`}
-                className="block px-1 py-3 text-sm font-medium text-accent underline"
+                className="block px-1 py-3 text-small font-medium text-accent underline"
               >
                 See all {pagination.total}
               </Link>
@@ -165,13 +168,14 @@ export function BoardPage() {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-muted">
+      <h2 className="sr-only">Board</h2>
+      <p className="text-small text-muted">
         {canActAs(project, 'member')
           ? 'Drag a card to its next step, or use the buttons on it. You can only make moves your role allows.'
           : 'You can look at the board, but not move issues on it.'}
       </p>
       <ErrorMessage error={moveIssue.error} />
-      <div className="relative -mx-5 flex snap-x scroll-px-5 items-start gap-3 overflow-x-auto px-5 pb-4 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">
+      <div className="relative -mx-4 flex snap-x scroll-px-4 items-start gap-3 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 xl:mx-0 xl:grid xl:grid-cols-5 xl:overflow-visible xl:px-0">
         {Object.keys(STATUSES).map((status) => (
           <Column
             key={status}

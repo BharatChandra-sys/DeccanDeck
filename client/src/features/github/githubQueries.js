@@ -4,9 +4,23 @@ import { notify } from '../../services/notifications.js';
 
 const CHECK_EVERY_MS = 10 * 60 * 1000;
 
-const ISSUE_KEYS = ['issues', 'dashboard', 'issue', 'activity'];
+const ISSUE_KEYS = ['my', 'projects', 'issues', 'dashboard', 'issue', 'activity'];
 const refreshIssues = (queryClient) =>
   Promise.all(ISSUE_KEYS.map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+
+export const useGithubConnection = (enabled = true) =>
+  useQuery({
+    queryKey: ['github-connection'],
+    queryFn: async () => (await api.get('/auth/github')).connection,
+    enabled,
+  });
+
+// "start" logs in with GitHub, "connect" adds GitHub to the account that is logged in.
+export const useGoToGithub = (action) =>
+  useMutation({
+    mutationFn: () => api.post(`/auth/github/${action}`),
+    onSuccess: ({ url }) => window.location.assign(url),
+  });
 
 export const useGithubRepos = (projectId) =>
   useQuery({

@@ -15,7 +15,7 @@ import { actorName, describeActivity } from '../issues/describeActivity.js';
 function ActivityRow({ log, projectId }) {
   const name = actorName(log);
   return (
-    <li className="flex gap-3 px-4 py-3.5 text-sm sm:px-5">
+    <li className="flex gap-3 px-4 py-3 text-small sm:px-5">
       <Avatar name={name} />
       <div className="min-w-0 flex-1 pt-1">
         <p className="wrap-anywhere">
@@ -27,7 +27,7 @@ function ActivityRow({ log, projectId }) {
         {log.issue && (
           <Link
             to={`/projects/${projectId}/issues/${log.issue.id}`}
-            className="mt-1 inline-block font-medium text-accent wrap-anywhere hover:underline"
+            className="mt-0.5 inline-block min-h-6 font-medium text-accent wrap-anywhere hover:underline"
           >
             {log.issue.title}
           </Link>
@@ -59,9 +59,9 @@ export function ActivityPage() {
   };
 
   return (
-    <div className="max-w-4xl space-y-4">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Activity</h2>
+        <h2 className="text-section">Activity</h2>
         <div className="grid w-full grid-cols-2 gap-3 sm:w-auto">
           <select
             aria-label="About"

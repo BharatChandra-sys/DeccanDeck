@@ -30,6 +30,7 @@ const issueSchema = new mongoose.Schema(
     severity: { type: String, enum: LEVELS, required: true },
     priority: { type: String, enum: LEVELS, required: true },
     status: { type: String, enum: STATUSES, default: 'REPORTED' },
+    labels: [ObjectId],
     dueDate: { type: Date, default: null },
     archivedAt: { type: Date, default: null },
     github: { type: githubSourceSchema, default: null },
@@ -40,6 +41,7 @@ const issueSchema = new mongoose.Schema(
 issueSchema.index({ project: 1, createdAt: -1 });
 issueSchema.index({ project: 1, status: 1 });
 issueSchema.index({ project: 1, assignee: 1 });
+issueSchema.index({ project: 1, reporter: 1 });
 issueSchema.index(
   { project: 1, 'github.id': 1 },
   { unique: true, partialFilterExpression: { 'github.id': { $exists: true } } },

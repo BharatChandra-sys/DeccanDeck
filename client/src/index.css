@@ -1,32 +1,76 @@
 @import 'tailwindcss';
 
+/* data-scheme is for the previews on the Appearance page. */
 :root {
   color-scheme: light dark;
-  --canvas: light-dark(#f4f6f5, #0f1312);
-  --surface: light-dark(#ffffff, #171c1a);
-  --raised: light-dark(#eef2f0, #212826);
-  --line: light-dark(#dbe1de, #2d3532);
-  --ink: light-dark(#14201b, #e9eeeb);
-  --muted: light-dark(#55625c, #a0aca6);
-  --accent: light-dark(#17694f, #6cc7a3);
-  --on-accent: light-dark(#ffffff, #0c1f17);
-  --accent-soft: light-dark(#dcede5, #1d3a2e);
-  --danger: light-dark(#b3261e, #f28b82);
-  --danger-soft: light-dark(#fbe9e7, #3b2120);
-  --warn: light-dark(#8a4b00, #e8ac5c);
-  --reported: light-dark(#4f5b66, #a9b4be);
-  --triaged: light-dark(#1f5f9e, #82b7ea);
-  --progress: light-dark(#8a4b00, #e8ac5c);
-  --resolved: light-dark(#17694f, #6cc7a3);
-  --closed: light-dark(#65489b, #baa2e6);
 }
 
-:root[data-theme='light'] {
+:root[data-theme='light'],
+[data-scheme='light'] {
   color-scheme: light;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+[data-scheme='dark'] {
   color-scheme: dark;
+}
+
+:root,
+[data-scheme] {
+  --canvas: light-dark(#f7f7f8, #101113);
+  --surface: light-dark(#ffffff, #17181b);
+  --raised: light-dark(#f0f1f2, #222428);
+  --line: light-dark(#dedfe3, #303238);
+  --edge: light-dark(#85888f, #7a7d86);
+  --ink: light-dark(#17181b, #ececee);
+  --muted: light-dark(#5a5d64, #a6a9b0);
+  --accent: light-dark(#17694f, #6cc7a3);
+  --on-accent: light-dark(#ffffff, #101113);
+  --danger: light-dark(#b3261e, #f28b82);
+  --danger-soft: light-dark(#fbebea, #35201f);
+  --warn: light-dark(#8a4b00, #e8ac5c);
+  --done: light-dark(#17694f, #6cc7a3);
+}
+
+[data-accent='green'] {
+  --accent: light-dark(#17694f, #6cc7a3);
+}
+
+[data-accent='blue'] {
+  --accent: light-dark(#1d5fae, #86b7f2);
+}
+
+[data-accent='plum'] {
+  --accent: light-dark(#7a3b8f, #d3a3e3);
+}
+
+[data-accent='graphite'] {
+  --accent: light-dark(#33363d, #d0d2d8);
+}
+
+/* The only text sizes in the app. Tailwind's own scale is switched off. */
+@theme {
+  --text-*: initial;
+  --text-page: 1.5rem;
+  --text-page--line-height: 2rem;
+  --text-page--font-weight: 600;
+  --text-page--letter-spacing: -0.015em;
+  --text-section: 1.125rem;
+  --text-section--line-height: 1.625rem;
+  --text-section--font-weight: 600;
+  --text-card: 1rem;
+  --text-card--line-height: 1.5rem;
+  --text-card--font-weight: 600;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5rem;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-figure: 1.75rem;
+  --text-figure--line-height: 2.25rem;
+  --text-figure--font-weight: 600;
+  --text-figure--letter-spacing: -0.015em;
 }
 
 @theme inline {
@@ -34,24 +78,21 @@
   --color-surface: var(--surface);
   --color-raised: var(--raised);
   --color-line: var(--line);
+  --color-edge: var(--edge);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
-  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);
-  --color-reported: var(--reported);
-  --color-triaged: var(--triaged);
-  --color-progress: var(--progress);
-  --color-resolved: var(--resolved);
-  --color-closed: var(--closed);
+  --color-done: var(--done);
 }
 
 @layer base {
   body {
-    @apply bg-canvas text-ink antialiased;
+    @apply bg-canvas text-body text-ink antialiased;
   }
   h1,
   h2,
@@ -59,7 +100,8 @@
     @apply text-balance;
   }
   button:not(:disabled),
-  select:not(:disabled) {
+  select:not(:disabled),
+  summary {
     cursor: pointer;
   }
   input::-ms-reveal {

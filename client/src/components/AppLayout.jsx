@@ -1,28 +1,42 @@
 import { useEffect, useRef } from 'react';
-import { Navigate, Outlet, useLocation } from 'react-router';
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router';
 import { useMe, useSignOut } from '../features/auth/authQueries.js';
+import { isSearchShortcut } from '../services/keyboard.js';
 import { Icon } from './Icon.jsx';
 import { Brand, Sidebar } from './Sidebar.jsx';
 import { ErrorMessage, Loading } from './ui.jsx';
 
 export function AppLayout() {
   const location = useLocation();
+  const navigate = useNavigate();
   const me = useMe();
   const signOut = useSignOut();
   const menu = useRef(null);
 
   useEffect(() => menu.current?.close(), [location.pathname]);
 
+  // On window, so a page with its own search box handles the key first.
+  useEffect(() => {
+    const openSearch = (event) => {
+      if (!isSearchShortcut(event)) return;
+      event.preventDefault();
+      navigate('/search');
+    };
+    window.addEventListener('keydown', openSearch);
+    return () => window.removeEventListener('keydown', openSearch);
+  }, [navigate]);
+
   if (me.isPending) {
     return (
-      <div className="mx-auto max-w-3xl px-5 py-10">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <Loading />
       </div>
     );
   }
   if (me.isError) {
     return (
-      <main className="mx-auto max-w-lg px-5 py-16">
+      <main className="mx-auto max-w-xl px-4 py-16">
+        <h1 className="mb-4 text-page">DeccanDesk did not load</h1>
         <ErrorMessage error={me.error} onRetry={me.refetch} />
       </main>
     );
@@ -47,7 +61,7 @@ export function AppLayout() {
       <aside className="sticky top-0 hidden h-dvh border-r border-line bg-surface lg:block">
         {sidebar}
       </aside>
-      <header className="flex items-center justify-between border-b border-line bg-surface px-5 py-3 lg:hidden">
+      <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2 sm:px-6 lg:hidden">
         <Brand />
         <button
           type="button"
@@ -62,19 +76,19 @@ export function AppLayout() {
         ref={menu}
         aria-label="Menu"
         onClick={(event) => event.target === menu.current && menu.current.close()}
-        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line bg-surface text-ink backdrop:bg-black/50 lg:hidden"
+        className="m-0 h-dvh overflow-hidden max-h-none w-72 max-w-[85vw] border-r border-line bg-surface text-ink backdrop:bg-black/50 lg:hidden"
       >
         <button
           type="button"
           aria-label="Close menu"
           onClick={() => menu.current.close()}
-          className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-md text-muted hover:bg-raised"
+          className="absolute top-4 right-3 z-10 flex size-10 items-center justify-center rounded-md text-muted hover:bg-raised"
         >
           <Icon name="close" />
         </button>
         {sidebar}
       </dialog>
-      <main id="content" className="mx-auto w-full max-w-7xl px-5 py-6 lg:px-8 lg:py-8">
+      <main id="content" className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <ErrorMessage error={signOut.error} />
         <Outlet context={{ me: me.data }} />
       </main>

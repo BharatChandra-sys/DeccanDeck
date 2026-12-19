@@ -20,6 +20,14 @@ issueRoutes.post(
   requireRole('admin'),
   issueController.archiveIssue,
 );
+issueRoutes.post(
+  '/:issueId/restore',
+  canWork,
+  requireRole('admin'),
+  issueController.restoreIssue,
+);
 issueRoutes.get('/:issueId/activity', requireIssueMember, issueController.listActivity);
 issueRoutes.post('/:issueId/comments', canWork, commentController.createComment);
+issueRoutes.patch('/:issueId/comments/:commentId', canWork, commentController.updateComment);
+issueRoutes.delete('/:issueId/comments/:commentId', canWork, commentController.deleteComment);
 issueRoutes.get('/:issueId/comments', requireIssueMember, commentController.listComments);

@@ -1,8 +1,8 @@
 export const ROLES = { owner: 'Owner', admin: 'Admin', member: 'Member', viewer: 'Viewer' };
 
 export const ROLE_HELP = {
-  owner: 'Everything, including choosing admins and archiving the project.',
-  admin: 'Edits the project, manages members and viewers, imports from GitHub, and can move or archive any issue.',
+  owner: 'Everything, including choosing admins, and archiving or restoring the project.',
+  admin: 'Edits the project, manages members, viewers and labels, imports from GitHub, and can move or archive any issue.',
   member: 'Reports, edits, assigns and comments on issues, and works on the ones assigned to them.',
   viewer: 'Reads everything but changes nothing.',
 };

@@ -1,33 +1,52 @@
-import { Link, NavLink, Outlet, useMatch, useOutletContext, useParams } from 'react-router';
+import { Link, Outlet, useLocation, useOutletContext, useParams } from 'react-router';
 import { Icon } from '../../components/Icon.jsx';
 import { projectLinks } from '../../components/Sidebar.jsx';
+import { TabLinks } from '../../components/TabLinks.jsx';
 import { buttonClass, ErrorMessage, Loading } from '../../components/ui.jsx';
+import { useTitle } from '../../services/useTitle.js';
 import { useGithubUpdates } from '../github/githubQueries.js';
 import { useProject } from './projectQueries.js';
 import { canActAs } from './roles.js';
-
-const tabClass = ({ isActive }) =>
-  `-mb-px shrink-0 border-b-2 py-3 text-sm font-medium ${
-    isActive ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'
-  }`;
 
 function GithubUpdates({ project }) {
   useGithubUpdates(project);
   return null;
 }
 
+function ArchivedNote({ project }) {
+  return (
+    <p className="mt-3 rounded-md bg-raised px-4 py-3 text-small">
+      This project is archived. You can read it, not change it.{' '}
+      {project.role === 'owner' && (
+        <Link
+          to={`/projects/${project.id}/settings/archive`}
+          className="font-medium text-accent underline"
+        >
+          Restore it in Settings
+        </Link>
+      )}
+    </p>
+  );
+}
+
 export function ProjectLayout() {
   const { projectId } = useParams();
   const { me } = useOutletContext();
+  const { pathname } = useLocation();
   const query = useProject(projectId);
-  const isReporting = useMatch('/projects/:projectId/issues/new');
+  const links = projectLinks(projectId);
+  const isReporting = pathname.endsWith('/issues/new');
+  const isOneIssue = /\/issues\/[^/]+$/.test(pathname);
+  const page = links.find(({ to, end }) => !end && pathname.startsWith(to)) ?? links[0];
+  useTitle(query.data && !isOneIssue ? `${page.label}, ${query.data.name}` : null);
 
   if (query.isPending) return <Loading />;
-  if (query.isError) {
+  if (query.isError && !query.data) {
     return (
-      <div className="max-w-lg space-y-4">
+      <div className="max-w-3xl space-y-4">
+        <h1 className="text-page">Project unavailable</h1>
         <ErrorMessage error={query.error} onRetry={query.refetch} />
-        <Link to="/" className="text-sm underline">
+        <Link to="/projects" className={buttonClass('secondary')}>
           Back to your projects
         </Link>
       </div>
@@ -39,9 +58,7 @@ export function ProjectLayout() {
     <>
       <GithubUpdates project={project} />
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="min-w-0 text-2xl font-semibold tracking-tight wrap-anywhere">
-          {project.name}
-        </h1>
+        <h1 className="min-w-0 text-page wrap-anywhere">{project.name}</h1>
         {canActAs(project, 'member') && !isReporting && (
           <Link to={`/projects/${project.id}/issues/new`} className={buttonClass()}>
             <Icon name="plus" className="size-4" />
@@ -49,19 +66,8 @@ export function ProjectLayout() {
           </Link>
         )}
       </div>
-      {project.archivedAt && (
-        <p className="mt-2 text-sm text-warn">This project is archived. You can read it, not change it.</p>
-      )}
-      <nav
-        aria-label="Project"
-        className="mt-4 flex gap-6 overflow-x-auto border-b border-line lg:hidden"
-      >
-        {projectLinks(project.id).map(({ to, label, end }) => (
-          <NavLink key={to} to={to} end={end} className={tabClass}>
-            {label}
-          </NavLink>
-        ))}
-      </nav>
+      {project.archivedAt && <ArchivedNote project={project} />}
+      <TabLinks label="Project" links={links} className="mt-3 lg:hidden" />
       <div className="mt-6">
         <Outlet context={{ me, project }} />
       </div>

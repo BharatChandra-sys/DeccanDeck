@@ -10,7 +10,7 @@ export async function listRepos(req, res) {
 
 export async function previewIssues(req, res) {
   const query = previewSchema.parse(req.query);
-  res.json({ success: true, data: await githubService.previewIssues(req.project, query) });
+  res.json({ success: true, data: await githubService.previewIssues(contextOf(req), query) });
 }
 
 export async function importIssues(req, res) {

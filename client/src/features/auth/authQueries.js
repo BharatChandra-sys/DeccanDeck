@@ -15,6 +15,14 @@ const clearUserData = (queryClient) =>
 
 export const useMe = () => useQuery({ queryKey: ['me'], queryFn: fetchMe, staleTime: Infinity });
 
+export const useAbout = () =>
+  useQuery({
+    queryKey: ['about'],
+    queryFn: () => api.get('/about'),
+    staleTime: Infinity,
+    retry: false,
+  });
+
 export function useSignIn(path) {
   const queryClient = useQueryClient();
   return useMutation({

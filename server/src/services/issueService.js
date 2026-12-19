@@ -2,9 +2,11 @@ import mongoose from 'mongoose';
 import { FINISHED_STATUSES, Issue, LEVELS } from '../models/Issue.js';
 import { Project } from '../models/Project.js';
 import { AppError } from '../utils/AppError.js';
+import { containsText } from '../utils/containsText.js';
 import { paginationResult } from '../utils/pagination.js';
 import { recordActivity } from './activityService.js';
 import { assertTransitionAllowed, isReopening } from './issueWorkflow.js';
+import { hasRole } from './permissions.js';
 
 const PEOPLE = [
   { path: 'reporter', select: 'name' },
@@ -44,6 +46,7 @@ function toPublicIssue(issue) {
     severity: issue.severity,
     priority: issue.priority,
     status: issue.status,
+    labels: (issue.labels ?? []).map(String),
     dueDate: issue.dueDate?.toISOString().slice(0, 10) ?? null,
     version: issue.version,
     archivedAt: issue.archivedAt,
@@ -68,11 +71,14 @@ export async function reserveAssignee(projectId, assignee, session) {
 }
 
 // Saves an issue change and its activity records together, or not at all.
-async function changeIssue(context, version, applyChange) {
+async function changeIssue(context, version, applyChange, { isRestoring = false } = {}) {
   const saved = await mongoose.connection.transaction(async (session) => {
     const issue = await Issue.findById(context.issue._id).session(session);
     if (!issue) throw issueNotFound();
-    if (issue.archivedAt) {
+    if (isRestoring && !issue.archivedAt) {
+      throw new AppError(409, 'ISSUE_NOT_ARCHIVED', 'This issue is not archived.');
+    }
+    if (!isRestoring && issue.archivedAt) {
       throw new AppError(409, 'ISSUE_ARCHIVED', 'This issue is archived and cannot be changed.');
     }
     if (issue.version !== version) {
@@ -103,8 +109,29 @@ export async function getIssueDetails(issue) {
   return toPublicIssue(await Issue.populate(issue, PEOPLE));
 }
 
+// The history keeps label names, so it still makes sense after a label is deleted.
+function labelNames(project, labelIds) {
+  return labelIds.map((id) => {
+    const label = project.labels.id(id);
+    if (!label) throw new AppError(400, 'LABEL_NOT_FOUND', 'One of these labels no longer exists.');
+    return label.name;
+  });
+}
+
+function changeLabels(project, issue, labelIds) {
+  const current = issue.labels.map(String).filter((id) => project.labels.id(id));
+  const changes = {
+    added: labelNames(project, labelIds.filter((id) => !current.includes(id))),
+    removed: labelNames(project, current.filter((id) => !labelIds.includes(id))),
+  };
+  if (changes.added.length + changes.removed.length === 0) return [];
+  issue.labels = labelIds;
+  return [{ action: 'LABELS_CHANGED', changes }];
+}
+
 export async function createIssue(context, input) {
   const { project, userId } = context;
+  labelNames(project, input.labels);
   const created = await mongoose.connection.transaction(async (session) => {
     if (input.assignee) await reserveAssignee(project._id, input.assignee, session);
     const [issue] = await Issue.create([{ ...input, project: project._id, reporter: userId }], {
@@ -116,9 +143,9 @@ export async function createIssue(context, input) {
   return getIssueDetails(created);
 }
 
-export async function listIssues(project, query) {
-  const { page, limit, search, state, status, assignee, archived, sort } = query;
-  const filter = { project: project._id, archivedAt: archived ? { $ne: null } : null };
+export function issueFilter(query) {
+  const { search, state, status, assignee, label, dueFrom, dueTo, archived } = query;
+  const filter = { archivedAt: archived ? { $ne: null } : null };
   if (state || status) {
     filter.status = {
       ...(status && { $eq: status }),
@@ -131,20 +158,34 @@ export async function listIssues(project, query) {
   if (assignee) {
     filter.assignee = assignee === 'unassigned' ? null : new mongoose.Types.ObjectId(assignee);
   }
-  if (search) {
-    filter.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), $options: 'i' };
+  if (label) filter.labels = new mongoose.Types.ObjectId(label);
+  if (dueFrom || dueTo) {
+    filter.dueDate = { ...(dueFrom && { $gte: dueFrom }), ...(dueTo && { $lte: dueTo }) };
   }
+  if (search) filter.title = containsText(search);
+  return filter;
+}
+
+export async function findIssues(filter, query) {
+  const { page, limit, sort } = query;
 
   const direction = sort.startsWith('-') ? -1 : 1;
-  const order = sort.endsWith('priority')
-    ? { priorityRank: direction, createdAt: -1, _id: -1 }
-    : { createdAt: direction, _id: direction };
+  const orders = {
+    priority: { priorityRank: direction, createdAt: -1, _id: -1 },
+    dueDate: { hasNoDueDate: 1, dueDate: direction, createdAt: -1, _id: -1 },
+    createdAt: { createdAt: direction, _id: direction },
+  };
 
   const [issues, total] = await Promise.all([
     Issue.aggregate([
       { $match: filter },
-      { $addFields: { priorityRank: { $indexOfArray: [LEVELS, '$priority'] } } },
-      { $sort: order },
+      {
+        $addFields: {
+          priorityRank: { $indexOfArray: [LEVELS, '$priority'] },
+          hasNoDueDate: { $not: ['$dueDate'] },
+        },
+      },
+      { $sort: orders[sort.replace('-', '')] },
       { $skip: (page - 1) * limit },
       { $limit: limit },
     ]),
@@ -154,12 +195,15 @@ export async function listIssues(project, query) {
   return { issues: issues.map(toPublicIssue), pagination: paginationResult(query, total) };
 }
 
-export function updateIssue(context, { version, ...changes }) {
+export const listIssues = (project, query) =>
+  findIssues({ ...issueFilter(query), project: project._id }, query);
+
+export function updateIssue(context, { version, labels, ...changes }) {
   return changeIssue(context, version, async (issue, session) => {
     if (issue.status === 'CLOSED') {
       throw new AppError(409, 'ISSUE_CLOSED', 'A closed issue cannot be edited.');
     }
-    const entries = [];
+    const entries = labels ? changeLabels(context.project, issue, labels) : [];
     for (const [field, value] of Object.entries(changes)) {
       const from = issue[field];
       issue[field] = value;
@@ -193,6 +237,23 @@ export function archiveIssue(context, { version }) {
     issue.archivedAt = new Date();
     return [{ action: 'ISSUE_ARCHIVED' }];
   });
+}
+
+export function restoreIssue(context, { version }) {
+  const { project } = context;
+  const canWork = (userId) =>
+    project.members.some((id) => id.equals(userId)) && hasRole(project, userId, 'member');
+  const restore = (issue) => {
+    const entries = [{ action: 'ISSUE_RESTORED' }];
+    issue.archivedAt = null;
+    // The assignee may have left the project while the issue was archived.
+    if (issue.assignee && !canWork(issue.assignee)) {
+      entries.push({ action: 'ASSIGNEE_CHANGED', changes: { from: issue.assignee, to: null } });
+      issue.assignee = null;
+    }
+    return entries;
+  };
+  return changeIssue(context, version, restore, { isRestoring: true });
 }
 
 export async function unassignOpenIssues(context, memberId, session) {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LABEL_COLORS } from '../models/Project.js';
 import { ASSIGNABLE_ROLES } from '../services/permissions.js';
 import { objectIdSchema, paginationFields } from './commonValidators.js';
 
@@ -23,6 +24,15 @@ export const addMemberSchema = z.strictObject({
   email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
   role: z.enum(ASSIGNABLE_ROLES).default('member'),
 });
+
+const labelName = z.string().trim().min(1).max(30);
+const labelColor = z.enum(LABEL_COLORS);
+
+export const createLabelSchema = z.strictObject({ name: labelName, color: labelColor });
+
+export const updateLabelSchema = z
+  .strictObject({ name: labelName.optional(), color: labelColor.optional() })
+  .refine((changes) => Object.keys(changes).length > 0, 'Provide at least one field to update');
 
 export const changeRoleSchema = z.strictObject({ role: z.enum(ASSIGNABLE_ROLES) });
 

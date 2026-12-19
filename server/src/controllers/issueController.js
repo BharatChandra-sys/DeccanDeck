@@ -41,6 +41,11 @@ export async function archiveIssue(req, res) {
   res.json({ success: true, data: { issue } });
 }
 
+export async function restoreIssue(req, res) {
+  const issue = await issueService.restoreIssue(contextOf(req), archiveIssueSchema.parse(req.body));
+  res.json({ success: true, data: { issue } });
+}
+
 export async function listActivity(req, res) {
   const query = listActivitySchema.parse(req.query);
   res.json({ success: true, data: await listIssueActivity(req.issue, query) });

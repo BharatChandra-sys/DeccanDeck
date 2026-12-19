@@ -1,3 +1,5 @@
+import { today } from '../../services/format.js';
+
 export const STATUSES = {
   REPORTED: 'Reported',
   TRIAGED: 'Triaged',
@@ -18,20 +20,30 @@ export const STATUSES_BY_STATE = {
   all: STATUSES,
 };
 
+export const STATES = { open: 'Open', finished: 'Finished', all: 'All' };
+
+export const SORTS = {
+  '-createdAt': 'Newest first',
+  createdAt: 'Oldest first',
+  '-priority': 'Highest priority',
+  priority: 'Lowest priority',
+  dueDate: 'Due soonest',
+};
+
 export const isOverdue = ({ dueDate, status, archivedAt }) =>
   Boolean(dueDate) &&
   !archivedAt &&
   !FINISHED.includes(status) &&
-  dueDate < new Date().toLocaleDateString('en-CA');
+  dueDate < today();
 
 export const LEVELS = { CRITICAL: 'Critical', HIGH: 'High', MEDIUM: 'Medium', LOW: 'Low' };
 
 const STATUS_STYLE = {
-  REPORTED: 'text-reported',
-  TRIAGED: 'text-triaged',
-  IN_PROGRESS: 'text-progress',
-  RESOLVED: 'text-resolved',
-  CLOSED: 'text-closed',
+  REPORTED: 'text-muted',
+  TRIAGED: 'text-muted',
+  IN_PROGRESS: 'text-warn',
+  RESOLVED: 'text-done',
+  CLOSED: 'text-muted',
 };
 
 const STATUS_SHAPES = {
@@ -77,7 +89,7 @@ export function StatusIcon({ status }) {
 export function StatusBadge({ status }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-current/10 py-1 pr-2.5 pl-1.5 text-xs font-medium whitespace-nowrap ${STATUS_STYLE[status]}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-full bg-current/8 py-1 pr-2.5 pl-1.5 text-caption font-medium whitespace-nowrap ${STATUS_STYLE[status]}`}
     >
       <StatusIcon status={status} />
       {STATUSES[status]}

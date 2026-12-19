@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router';
 import { Icon } from '../../components/Icon.jsx';
 import {
@@ -8,12 +8,13 @@ import {
   inputClass,
   Pagination,
   QueryState,
+  Segments,
 } from '../../components/ui.jsx';
-import { LEVELS, options, STATUSES_BY_STATE } from './issueLabels.jsx';
+import { formatDate } from '../../services/format.js';
+import { LEVELS, options, SORTS, STATES, STATUSES_BY_STATE } from './issueLabels.jsx';
 import { useIssues } from './issueQueries.js';
 import { IssueRow } from './IssueRow.jsx';
-
-const STATES = { open: 'Open', finished: 'Finished', all: 'All' };
+import { SearchBox } from './SearchBox.jsx';
 
 const EMPTY = {
   open: ['No open issues', 'There is nothing left to fix. New reports will show up here.'],
@@ -21,22 +22,12 @@ const EMPTY = {
   all: ['Nothing has been reported yet', 'Found a bug? Report it so the team can see it.'],
 };
 
-const FILTERS = ['status', 'priority', 'severity', 'assignee', 'archived'];
+const FILTERS = ['status', 'priority', 'severity', 'assignee', 'label', 'archived'];
 
 const toggleClass = (isOn) =>
-  `inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-sm font-medium ${
-    isOn ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-muted'
+  `inline-flex min-h-10 items-center gap-2 rounded-md border px-3 text-small font-medium ${
+    isOn ? 'border-accent bg-accent-soft' : 'border-line bg-surface hover:border-edge'
   }`;
-
-const isTyping = ({ tagName, isContentEditable }) =>
-  isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(tagName);
-
-const SORTS = {
-  '-createdAt': 'Newest first',
-  createdAt: 'Oldest first',
-  '-priority': 'Highest priority',
-  priority: 'Lowest priority',
-};
 
 function Filter({ label, name, params, onChange, placeholder, children }) {
   return (
@@ -49,70 +40,6 @@ function Filter({ label, name, params, onChange, placeholder, children }) {
       {placeholder && <option value="">{placeholder}</option>}
       {children}
     </select>
-  );
-}
-
-function SearchBox({ value, onSearch }) {
-  const [text, setText] = useState(value);
-  const input = useRef(null);
-  useEffect(() => {
-    const focusSearch = (event) => {
-      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (isTyping(event.target)) return;
-      event.preventDefault();
-      input.current.focus();
-    };
-    document.addEventListener('keydown', focusSearch);
-    return () => document.removeEventListener('keydown', focusSearch);
-  }, []);
-  useEffect(() => setText(value), [value]);
-  useEffect(() => {
-    if (text.trim() === value) return undefined;
-    const timer = setTimeout(() => onSearch(text.trim()), 350);
-    return () => clearTimeout(timer);
-  }, [text, value, onSearch]);
-  return (
-    <div className="relative w-full sm:w-72">
-      <input
-        ref={input}
-        type="search"
-        aria-label="Search by title"
-        aria-keyshortcuts="/"
-        placeholder="Search by title"
-        maxLength={120}
-        className={`peer ${inputClass}`}
-        value={text}
-        onChange={(event) => setText(event.target.value)}
-      />
-      {!text && (
-        <kbd
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded-sm border border-line px-1.5 text-xs text-muted peer-focus:hidden md:block"
-        >
-          /
-        </kbd>
-      )}
-    </div>
-  );
-}
-
-function StateTabs({ state, onChange }) {
-  return (
-    <div role="group" aria-label="Issue state" className="flex rounded-md border border-line bg-surface p-1">
-      {Object.entries(STATES).map(([key, label]) => (
-        <button
-          key={key}
-          type="button"
-          aria-pressed={key === state}
-          onClick={() => onChange(key)}
-          className={`min-h-8 rounded-sm px-3 text-sm font-medium ${
-            key === state ? 'bg-accent-soft text-ink' : 'text-muted hover:text-ink'
-          }`}
-        >
-          {label}
-        </button>
-      ))}
-    </div>
   );
 }
 
@@ -143,15 +70,24 @@ export function IssueListPage() {
     setParams(next, { replace: true });
   };
 
-  const clearFilters = () =>
-    update({ search: '', status: '', priority: '', severity: '', assignee: '', archived: '' });
+  const clearFilters = () => setParams({ state }, { replace: true });
 
   const filter = { params, onChange: update };
   return (
     <>
+      <h2 className="sr-only">Issues</h2>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <SearchBox value={params.get('search') ?? ''} onSearch={(search) => update({ search })} />
-        <StateTabs state={state} onChange={(next) => update({ state: next, status: '' })} />
+        <SearchBox
+          label="Search by title"
+          value={params.get('search') ?? ''}
+          onSearch={(search) => update({ search })}
+        />
+        <Segments
+          label="Issue state"
+          options={STATES}
+          value={state}
+          onChange={(next) => update({ state: next, status: '' })}
+        />
         <button
           type="button"
           aria-pressed={isMine}
@@ -180,7 +116,7 @@ export function IssueListPage() {
       {showFilters && (
         <div
           id="issue-filters"
-          className={`${cardClass} mb-4 grid grid-cols-2 gap-3 p-4 md:grid-cols-5`}
+          className={`${cardClass} mb-4 grid grid-cols-2 gap-3 p-4 md:grid-cols-3 xl:grid-cols-6`}
         >
           <Filter label="Status" name="status" placeholder="Any status" {...filter}>
             {options(STATUSES_BY_STATE[state])}
@@ -199,6 +135,13 @@ export function IssueListPage() {
               </option>
             ))}
           </Filter>
+          <Filter label="Label" name="label" placeholder="Any label" {...filter}>
+            {project.labels.map((label) => (
+              <option key={label.id} value={label.id}>
+                {label.name}
+              </option>
+            ))}
+          </Filter>
           <Filter
             label="Show"
             name="archived"
@@ -213,12 +156,13 @@ export function IssueListPage() {
       <QueryState query={issues}>
         {({ issues: items, pagination }) => (
           <div className={issues.isPlaceholderData ? 'opacity-60 transition-opacity' : ''}>
-            <div className="mb-3 flex min-h-6 items-center gap-4 text-sm">
+            <div className="mb-3 flex min-h-6 items-center gap-4 text-small">
               <p role="status" className="text-muted">
                 {pagination.total} {pagination.total === 1 ? 'issue' : 'issues'}
+                {params.has('dueFrom') && ` due ${formatDate(params.get('dueFrom'))}`}
               </p>
               {isFiltered && items.length > 0 && (
-                <button type="button" onClick={clearFilters} className="font-medium text-accent underline">
+                <button type="button" onClick={clearFilters} className="min-h-6 font-medium text-accent underline">
                   Clear filters
                 </button>
               )}
@@ -235,7 +179,7 @@ export function IssueListPage() {
             ) : (
               <ul className={`${cardClass} divide-y divide-line overflow-hidden`}>
                 {items.map((issue) => (
-                  <IssueRow key={issue.id} issue={issue} />
+                  <IssueRow key={issue.id} issue={issue} labels={project.labels} />
                 ))}
               </ul>
             )}

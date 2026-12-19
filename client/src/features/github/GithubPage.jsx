@@ -16,6 +16,7 @@ import { notify } from '../../services/notifications.js';
 import { assignableMembers, canActAs } from '../projects/roles.js';
 import { LEVELS, options } from '../issues/issueLabels.jsx';
 import {
+  useGithubConnection,
   useGithubRepos,
   useGithubSearch,
   useGithubUpdates,
@@ -26,8 +27,8 @@ import {
 function ResultRow({ item, repo, projectId, isChosen, onToggle }) {
   const details = (
     <span className="min-w-0 flex-1">
-      <span className="font-medium wrap-anywhere">{item.title}</span>
-      <span className="mt-0.5 block text-sm text-muted wrap-anywhere">
+      <span className="text-small font-medium wrap-anywhere">{item.title}</span>
+      <span className="mt-0.5 block text-small text-muted wrap-anywhere">
         #{item.number} by {item.author ?? 'a deleted user'}, <TimeAgo value={item.createdAt} />
         {item.comments > 0 && `, ${item.comments} ${item.comments === 1 ? 'comment' : 'comments'}`}
         {item.labels.length > 0 && `. ${item.labels.join(', ')}`}
@@ -35,14 +36,14 @@ function ResultRow({ item, repo, projectId, isChosen, onToggle }) {
     </span>
   );
   return (
-    <li className="flex items-start gap-3 px-4 py-3.5 hover:bg-raised">
+    <li className="flex items-start gap-3 px-4 py-3 hover:bg-raised sm:px-5">
       {item.issueId ? (
         <>
           <Icon name="check" className="mt-0.5 size-5 text-accent" />
           {details}
           <Link
             to={`/projects/${projectId}/issues/${item.issueId}`}
-            className="shrink-0 text-sm font-medium text-accent underline"
+            className="shrink-0 text-small font-medium text-accent underline"
           >
             Already added
           </Link>
@@ -63,7 +64,7 @@ function ResultRow({ item, repo, projectId, isChosen, onToggle }) {
             target="_blank"
             rel="noreferrer"
             aria-label={`Read #${item.number} on GitHub (opens in a new tab)`}
-            className="shrink-0 text-sm font-medium text-muted underline hover:text-ink"
+            className="inline-flex min-h-6 shrink-0 items-center text-small font-medium text-muted underline hover:text-ink"
           >
             Read
           </a>
@@ -86,10 +87,10 @@ function Results({ project, search, setSearch }) {
 
   return (
     <QueryState query={results}>
-      {({ repo, issues, pagination }) => {
+      {({ repo, isPrivate, issues, pagination }) => {
         if (issues.length === 0) {
           return (
-            <p className={`${cardClass} px-6 py-10 text-sm text-muted`}>
+            <p className={`${cardClass} px-5 py-8 text-small text-muted`}>
               {repo} has no open issues{search.search && ' with those words'}.
             </p>
           );
@@ -114,7 +115,16 @@ function Results({ project, search, setSearch }) {
           <div
             className={`space-y-4 ${results.isPlaceholderData ? 'pointer-events-none opacity-60' : ''}`}
           >
-            <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            {isPrivate && (
+              <p className="flex gap-3 rounded-md bg-raised px-4 py-3 text-small">
+                <Icon name="alert" className="size-5 text-warn" />
+                <span>
+                  <span className="font-medium">This repository is private.</span> Everyone in{' '}
+                  {project.name} will be able to read the issues you import.
+                </span>
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-3 text-small">
               <p role="status" className="text-muted">
                 {pagination.total.toLocaleString()} open in {repo}
               </p>
@@ -185,6 +195,8 @@ function Finder({ project }) {
   const [search, setSearch] = useState(null);
   const { error, isFetching } = useGithubSearch(project.id, search);
   const repoError = fieldError(error, 'repo');
+  const { data: connection } = useGithubConnection();
+  const myRepos = connection?.repos ?? [];
 
   const submit = (event) => {
     event.preventDefault();
@@ -196,11 +208,20 @@ function Finder({ project }) {
     <div className="space-y-6">
       <form onSubmit={submit} className={`${cardClass} space-y-5 p-5 sm:p-6`}>
         <div>
-          <h2 className="text-lg font-semibold">Import issues from GitHub</h2>
-          <p className="mt-1 text-sm text-muted">
-            Pick open issues from any public repository and assign them to your team. Nothing is
+          <h2 className="text-section">Import issues from GitHub</h2>
+          <p className="mt-1 text-small text-muted">
+            Pick open issues from any public repository
+            {connection?.login && ', or one of yours,'} and assign them to your team. Nothing is
             changed on GitHub.
           </p>
+          {connection?.isAvailable && !connection.login && (
+            <Link
+              to="/account/github"
+              className="mt-1 inline-flex min-h-6 items-center text-small font-medium text-accent underline"
+            >
+              Connect GitHub to use your private repositories
+            </Link>
+          )}
         </div>
         <div className="grid gap-5 sm:grid-cols-2">
           <Field
@@ -212,7 +233,12 @@ function Finder({ project }) {
             autoCapitalize="none"
             autoCorrect="off"
             spellCheck={false}
-            hint="Type owner/repository or paste its link."
+            list={myRepos.length > 0 ? 'my-github-repos' : undefined}
+            hint={
+              myRepos.length > 0
+                ? 'Pick one of yours, or type owner/repository.'
+                : 'Type owner/repository or paste its link.'
+            }
             error={repoError}
           />
           <Field
@@ -222,6 +248,11 @@ function Finder({ project }) {
             maxLength={100}
           />
         </div>
+        <datalist id="my-github-repos">
+          {myRepos.map((repo) => (
+            <option key={repo.name} value={repo.name} />
+          ))}
+        </datalist>
         <Button type="submit" disabled={isFetching}>
           <Icon name="search" className="size-4" />
           Find issues
@@ -253,12 +284,12 @@ function Following({ project, canManage }) {
   };
 
   return (
-    <section className={`${cardClass} p-5`}>
-      <h2 className="font-semibold">Following</h2>
+    <section className={`${cardClass} p-5 sm:p-6`}>
+      <h2 className="text-card">Following</h2>
       <QueryState query={repos}>
         {(items) =>
           items.length === 0 ? (
-            <p className="mt-3 text-sm text-muted">
+            <p className="mt-3 text-small text-muted">
               No repositories yet. After you import an issue, DeccanDesk keeps checking it for
               changes.
             </p>
@@ -272,13 +303,20 @@ function Following({ project, canManage }) {
                         href={`https://github.com/${repo.name}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="font-medium wrap-anywhere hover:underline"
+                        className="inline-block min-h-6 font-medium wrap-anywhere hover:underline"
                       >
                         {repo.name}
                       </a>
-                      <p className="text-sm text-muted">
+                      <p className="text-small text-muted">
+                        {repo.isPrivate && 'Private. '}
                         Up to date as of <TimeAgo value={repo.syncedAt} />
                       </p>
+                      {repo.hasLostAccess && (
+                        <p className="mt-1 text-small">
+                          <span className="font-medium text-warn">Lost access on GitHub.</span>{' '}
+                          Someone who can read it should connect GitHub and import from it again.
+                        </p>
+                      )}
                     </div>
                     {canManage && (
                       <ConfirmButton
@@ -297,7 +335,7 @@ function Following({ project, canManage }) {
               </ul>
               {!project.archivedAt && (
                 <div className="space-y-4 border-t border-line pt-4">
-                  <p className="text-sm text-muted">
+                  <p className="text-small text-muted">
                     Checked every 10 minutes while someone has this project open. Text your team
                     edited is never replaced.
                   </p>
@@ -323,7 +361,7 @@ export function GithubPage() {
       {canManage ? (
         <Finder project={project} />
       ) : (
-        <p className={`${cardClass} p-6 text-sm text-muted`}>
+        <p className={`${cardClass} p-5 text-small text-muted sm:p-6`}>
           {project.archivedAt
             ? 'This project is archived, so nothing more can be imported.'
             : 'Only the project owner or an admin can import issues. You can still see which repositories this project follows.'}

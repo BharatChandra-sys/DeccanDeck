@@ -4,6 +4,7 @@ import { GithubRepo } from '../models/GithubRepo.js';
 import { Issue } from '../models/Issue.js';
 import { AppError } from '../utils/AppError.js';
 import { recordActivity } from './activityService.js';
+import { ACCESS_LOST, findRepoAccess, getSyncToken } from './githubAccess.js';
 import {
   CHANGES_PAGE_SIZE,
   listChangedIssues,
@@ -40,7 +41,13 @@ function readText({ number, title, body }) {
   };
 }
 
-const toPublicRepo = (repo) => ({ id: repo.id, name: repo.name, syncedAt: repo.syncedAt });
+const toPublicRepo = (repo) => ({
+  id: repo.id,
+  name: repo.name,
+  isPrivate: repo.isPrivate,
+  hasLostAccess: repo.hasLostAccess,
+  syncedAt: repo.syncedAt,
+});
 
 export async function listRepos(project) {
   const repos = await GithubRepo.find({ project: project._id }).sort({ name: 1 });
@@ -54,8 +61,9 @@ export async function removeRepo(project, repoId) {
   }
 }
 
-export async function previewIssues(project, query) {
-  const { repo, items, total } = await searchOpenIssues(query.repo, query);
+export async function previewIssues({ project, userId }, query) {
+  const { token, source } = await findRepoAccess(userId, query.repo);
+  const { repo, items, total } = await searchOpenIssues(query.repo, query, token);
   const existing = await Issue.find({
     project: project._id,
     'github.id': { $in: items.map((item) => item.id) },
@@ -63,6 +71,7 @@ export async function previewIssues(project, query) {
   const importedAs = new Map(existing.map((issue) => [issue.github.id, issue.id]));
   return {
     repo,
+    isPrivate: source?.isPrivate ?? false,
     issues: items.map((item) => ({
       number: item.number,
       title: item.title,
@@ -81,9 +90,12 @@ export async function previewIssues(project, query) {
   };
 }
 
-async function connectRepo(project, name, session) {
-  const exists = await GithubRepo.exists({ project: project._id, name }).session(session);
-  if (exists) return;
+async function connectRepo(project, name, source, session) {
+  const existing = await GithubRepo.findOne({ project: project._id, name }).session(session);
+  if (existing) {
+    if (source) await existing.set({ ...source, hasLostAccess: false }).save({ session });
+    return;
+  }
   const count = await GithubRepo.countDocuments({ project: project._id }).session(session);
   if (count >= MAX_REPOS) {
     throw new AppError(
@@ -94,15 +106,17 @@ async function connectRepo(project, name, session) {
   }
   const now = new Date();
   const cursor = new Date(now - FIRST_CHECK_OVERLAP_MS);
-  await GithubRepo.create([{ project: project._id, name, cursor, attemptedAt: now, syncedAt: now }], {
-    session,
-  });
+  await GithubRepo.create(
+    [{ ...source, project: project._id, name, cursor, attemptedAt: now, syncedAt: now }],
+    { session },
+  );
 }
 
 // The search runs again here, so the saved text comes from GitHub and not from the browser.
 export async function importIssues(context, { numbers, assignee, priority, severity, ...query }) {
   const { project, userId } = context;
-  const { repo, items } = await searchOpenIssues(query.repo, query);
+  const { token, source } = await findRepoAccess(userId, query.repo);
+  const { repo, items } = await searchOpenIssues(query.repo, query, token);
   const chosen = items.filter((item) => numbers.includes(item.number));
   if (chosen.length === 0) {
     throw new AppError(
@@ -123,7 +137,7 @@ export async function importIssues(context, { numbers, assignee, priority, sever
     const fresh = chosen.filter((item) => !known.has(item.id));
 
     if (fresh.length > 0) {
-      await connectRepo(project, repo, session);
+      await connectRepo(project, repo, source, session);
       if (assignee) await reserveAssignee(project._id, assignee, session);
     }
     for (const item of fresh) {
@@ -205,9 +219,10 @@ async function syncRepo(context, repo) {
   let updated = 0;
   let cursor = repo.cursor;
   let isCaughtUp = false;
+  const token = await getSyncToken(repo);
 
   for (let page = 1; page <= MAX_CHANGE_PAGES && !isCaughtUp; page += 1) {
-    const items = await listChangedIssues(repo.name, repo.cursor, page);
+    const items = await listChangedIssues(repo.name, repo.cursor, page, token);
     const issues = await Issue.find({
       project: context.project._id,
       'github.id': { $in: items.filter((item) => !item.pull_request).map((item) => item.id) },
@@ -223,7 +238,7 @@ async function syncRepo(context, repo) {
 
   await GithubRepo.updateOne(
     { _id: repo._id },
-    { $set: { cursor, ...(isCaughtUp && { syncedAt: startedAt }) } },
+    { $set: { cursor, hasLostAccess: false, ...(isCaughtUp && { syncedAt: startedAt }) } },
   );
   return updated;
 }
@@ -232,6 +247,7 @@ export async function syncProject(context) {
   const { project } = context;
   const dueBefore = new Date(Date.now() - SYNC_INTERVAL_MS);
   const result = { checked: 0, updated: 0 };
+  let failure;
   const repos = await GithubRepo.find({ project: project._id, attemptedAt: { $lte: dueBefore } });
 
   for (const { _id } of repos) {
@@ -241,8 +257,16 @@ export async function syncProject(context) {
       { $set: { attemptedAt: new Date() } },
     );
     if (!repo) continue;
-    result.updated += await syncRepo(context, repo);
-    result.checked += 1;
+    // One repository that fails must not stop the others from being checked.
+    try {
+      result.updated += await syncRepo(context, repo);
+      result.checked += 1;
+    } catch (error) {
+      if (error.code === ACCESS_LOST) {
+        await GithubRepo.updateOne({ _id }, { $set: { hasLostAccess: true } });
+      } else failure ??= error;
+    }
   }
+  if (failure) throw failure;
   return { ...result, repos: await listRepos(project) };
 }

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useOutletContext } from 'react-router';
-import { Icon } from '../../components/Icon.jsx';
+import { Panel, PanelNote } from '../../components/Panel.jsx';
+import { Stat } from '../../components/Stat.jsx';
 import { buttonClass, cardClass, EmptyState, QueryState } from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
 import { LEVELS, StatusIcon, STATUSES } from '../issues/issueLabels.jsx';
@@ -9,39 +10,23 @@ import { canActAs } from '../projects/roles.js';
 import { IssueRow } from '../issues/IssueRow.jsx';
 
 const STATUS_FILL = {
-  REPORTED: 'bg-reported',
-  TRIAGED: 'bg-triaged',
-  IN_PROGRESS: 'bg-progress',
-  RESOLVED: 'bg-resolved',
-  CLOSED: 'bg-closed',
+  REPORTED: 'bg-edge',
+  TRIAGED: 'bg-edge',
+  IN_PROGRESS: 'bg-warn',
+  RESOLVED: 'bg-done',
+  CLOSED: 'bg-edge',
 };
-
-function Stat({ label, value, icon, to, isUrgent }) {
-  return (
-    <div className={`${cardClass} group relative p-4 hover:border-muted sm:p-5`}>
-      <dt className="flex items-center justify-between gap-2 text-sm text-muted">
-        <Link to={to} className="group-hover:text-ink group-hover:underline after:absolute after:inset-0">
-          {label}
-        </Link>
-        <Icon name={icon} className={`size-5 ${isUrgent ? 'text-danger' : ''}`} />
-      </dt>
-      <dd className={`mt-2 text-3xl font-semibold tracking-tight ${isUrgent ? 'text-danger' : ''}`}>
-        {value}
-      </dd>
-    </div>
-  );
-}
 
 function Breakdown({ title, labels, counts, total, linkTo, icon, fill }) {
   return (
     <section className={`${cardClass} p-5`}>
-      <h2 className="font-semibold">{title}</h2>
+      <h2 className="text-card">{title}</h2>
       <ul className="mt-3">
         {Object.entries(labels).map(([key, label]) => (
           <li key={key}>
             <Link
               to={linkTo(key)}
-              className="-mx-2 grid min-h-10 grid-cols-[7.5rem_minmax(0,1fr)_2rem] items-center gap-3 rounded-md px-2 text-sm hover:bg-raised"
+              className="-mx-2 grid min-h-10 grid-cols-[7.5rem_minmax(0,1fr)_2rem] items-center gap-3 rounded-md px-2 text-small hover:bg-raised"
             >
               <span className="flex items-center gap-2">
                 {icon(key)}
@@ -62,34 +47,24 @@ function Breakdown({ title, labels, counts, total, linkTo, icon, fill }) {
   );
 }
 
-function IssuePanel({ title, projectId, search, seeAll, empty }) {
-  const issues = useIssues(projectId, `${search}&limit=5`);
+function IssuePanel({ title, project, search, seeAll, empty }) {
+  const issues = useIssues(project.id, `${search}&limit=5`);
   return (
-    <section className={`${cardClass} overflow-hidden`}>
-      <div className="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
-        <h2 className="font-semibold">{title}</h2>
-        <Link
-          to={seeAll}
-          aria-label={`See all: ${title}`}
-          className="text-sm font-medium text-accent hover:underline"
-        >
-          See all
-        </Link>
-      </div>
+    <Panel title={title} seeAll={seeAll}>
       <QueryState query={issues}>
         {({ issues: items }) =>
           items.length === 0 ? (
-            <p className="px-5 py-8 text-sm text-muted">{empty}</p>
+            <PanelNote>{empty}</PanelNote>
           ) : (
             <ul className="divide-y divide-line">
               {items.map((issue) => (
-                <IssueRow key={issue.id} issue={issue} />
+                <IssueRow key={issue.id} issue={issue} labels={project.labels} />
               ))}
             </ul>
           )
         }
       </QueryState>
-    </section>
+    </Panel>
   );
 }
 
@@ -106,7 +81,7 @@ export function DashboardPage() {
       {({ total, open, openCritical, assignedToMe, byStatus, bySeverity }) => (
         <div className="space-y-6">
           {project.description && (
-            <p className="-mt-4 max-w-prose text-muted">{project.description}</p>
+            <p className="-mt-4 max-w-prose text-small text-muted">{project.description}</p>
           )}
           <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Stat label="Open" value={open} icon="issues" to={issuesPath} />
@@ -139,14 +114,14 @@ export function DashboardPage() {
               <div className="grid items-start gap-6 xl:grid-cols-2">
                 <IssuePanel
                   title="Your work"
-                  projectId={project.id}
+                  project={project}
                   search={`state=open&assignee=${me.id}&sort=-priority`}
                   seeAll={`${issuesPath}?assignee=${me.id}&sort=-priority`}
                   empty="Nothing is assigned to you right now."
                 />
                 <IssuePanel
                   title="Waiting for someone"
-                  projectId={project.id}
+                  project={project}
                   search="state=open&assignee=unassigned&sort=-priority"
                   seeAll={`${issuesPath}?assignee=unassigned&sort=-priority`}
                   empty="Every open issue has an assignee."
@@ -169,7 +144,7 @@ export function DashboardPage() {
                   total={total}
                   linkTo={(severity) => `${issuesPath}?state=all&severity=${severity}`}
                   icon={() => null}
-                  fill={() => 'bg-accent'}
+                  fill={() => 'bg-edge'}
                 />
               </div>
             </>

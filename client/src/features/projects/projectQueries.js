@@ -19,7 +19,10 @@ export function useCreateProject() {
   return useMutation({
     mutationFn: (input) => api.post('/projects', input),
     meta: { success: 'Project created' },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['projects'] }),
+    onSuccess: () =>
+      Promise.all(
+        [['my'], ['projects']].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      ),
   });
 }
 
@@ -30,9 +33,15 @@ export function useProjectAction(projectId, send, success) {
     meta: { success },
     onSettled: () =>
       Promise.all(
-        [['projects'], ['project', projectId], ['issues', projectId], ['issue'], ['activity']].map(
-          (queryKey) => queryClient.invalidateQueries({ queryKey }),
-        ),
+        [
+          ['my'],
+          ['projects'],
+          ['project', projectId],
+          ['issues', projectId],
+          ['dashboard', projectId],
+          ['issue'],
+          ['activity'],
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),
   });
 }

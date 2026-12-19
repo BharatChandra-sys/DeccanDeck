@@ -21,6 +21,18 @@ projectRoutes.get('/', projectController.listProjects);
 projectRoutes.get('/:projectId', requireProjectMember, projectController.getProject);
 projectRoutes.patch('/:projectId', withRole('admin'), projectController.updateProject);
 projectRoutes.post('/:projectId/archive', withRole('owner'), projectController.archiveProject);
+projectRoutes.post(
+  '/:projectId/restore',
+  requireProjectMember,
+  requireRole('owner'),
+  projectController.restoreProject,
+);
+projectRoutes.post('/:projectId/leave', requireProjectMember, projectController.leaveProject);
+
+projectRoutes.post('/:projectId/labels', withRole('admin'), projectController.addLabel);
+projectRoutes.patch('/:projectId/labels/:labelId', withRole('admin'), projectController.updateLabel);
+projectRoutes.delete('/:projectId/labels/:labelId', withRole('admin'), projectController.removeLabel);
+
 projectRoutes.post('/:projectId/members', withRole('admin'), projectController.addMember);
 projectRoutes.patch('/:projectId/members/:userId', withRole('admin'), projectController.changeRole);
 projectRoutes.delete(

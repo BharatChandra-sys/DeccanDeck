@@ -5,9 +5,7 @@ import { BrowserRouter } from 'react-router';
 import { App } from './App.jsx';
 import './index.css';
 import { queryClient } from './services/queryClient.js';
-import { applyTheme, getTheme } from './services/theme.js';
-
-applyTheme(getTheme());
+import './services/theme.js';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

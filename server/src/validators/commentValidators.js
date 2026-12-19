@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { paginationFields } from './commonValidators.js';
 
-export const createCommentSchema = z.strictObject({
+export const commentSchema = z.strictObject({
   content: z.string().trim().min(1).max(2000),
 });
 

@@ -1,12 +1,15 @@
 import { listProjectActivity } from '../services/activityService.js';
+import * as labelService from '../services/labelService.js';
 import * as projectService from '../services/projectService.js';
 import { objectIdSchema } from '../validators/commonValidators.js';
 import {
   addMemberSchema,
   changeRoleSchema,
+  createLabelSchema,
   createProjectSchema,
   listProjectActivitySchema,
   listProjectsSchema,
+  updateLabelSchema,
   updateProjectSchema,
 } from '../validators/projectValidators.js';
 
@@ -36,6 +39,35 @@ export async function updateProject(req, res) {
 
 export async function archiveProject(req, res) {
   const project = await projectService.archiveProject(contextOf(req));
+  res.json({ success: true, data: { project } });
+}
+
+export async function restoreProject(req, res) {
+  const project = await projectService.restoreProject(contextOf(req));
+  res.json({ success: true, data: { project } });
+}
+
+export async function leaveProject(req, res) {
+  await projectService.leaveProject(contextOf(req));
+  res.json({ success: true, data: null });
+}
+
+export async function addLabel(req, res) {
+  const input = createLabelSchema.parse(req.body);
+  const project = await labelService.addLabel(contextOf(req), input);
+  res.status(201).json({ success: true, data: { project } });
+}
+
+export async function updateLabel(req, res) {
+  const labelId = objectIdSchema.parse(req.params.labelId);
+  const input = updateLabelSchema.parse(req.body);
+  const project = await labelService.updateLabel(contextOf(req), labelId, input);
+  res.json({ success: true, data: { project } });
+}
+
+export async function removeLabel(req, res) {
+  const labelId = objectIdSchema.parse(req.params.labelId);
+  const project = await labelService.removeLabel(contextOf(req), labelId);
   res.json({ success: true, data: { project } });
 }
 

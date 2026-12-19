@@ -12,6 +12,8 @@ const between =
 const FIELD_NAMES = { title: 'title', description: 'details', name: 'name' };
 const fieldNames = (fields) => fields.map((field) => FIELD_NAMES[field]).join(' and ');
 
+const labels = (names) => `${names.length === 1 ? 'label' : 'labels'} ${names.join(', ')}`;
+
 const DESCRIBE = {
   ISSUE_CREATED: () => 'reported this issue',
   TITLE_CHANGED: ({ from, to }) => `renamed it from "${from}" to "${to}"`,
@@ -24,6 +26,15 @@ const DESCRIBE = {
   STATUS_CHANGED: ({ from, to }) => `moved it from ${STATUSES[from]} to ${STATUSES[to]}`,
   ISSUE_REOPENED: () => 'reopened it',
   ISSUE_ARCHIVED: () => 'archived it',
+  ISSUE_RESTORED: () => 'restored it',
+  LABELS_CHANGED: ({ added, removed }) =>
+    [
+      added.length > 0 && `added the ${labels(added)}`,
+      removed.length > 0 && `removed the ${labels(removed)}`,
+    ]
+      .filter(Boolean)
+      .join(' and '),
+  COMMENT_DELETED: () => 'deleted a comment',
   ISSUE_IMPORTED: ({ repo, number }) => `imported this from ${repo} #${number}`,
   GITHUB_UPDATED: ({ applied, kept }) =>
     [
@@ -37,8 +48,14 @@ const DESCRIBE = {
   PROJECT_CREATED: () => 'created the project',
   PROJECT_UPDATED: ({ fields }) => `edited the project ${fieldNames(fields)}`,
   PROJECT_ARCHIVED: () => 'archived the project',
+  PROJECT_RESTORED: () => 'restored the project',
+  PROJECT_LABEL_ADDED: ({ name }) => `created the label ${name}`,
+  PROJECT_LABEL_CHANGED: ({ from, to }) =>
+    from === to ? `changed the colour of the label ${to}` : `renamed the label ${from} to ${to}`,
+  PROJECT_LABEL_REMOVED: ({ name }) => `deleted the label ${name}`,
   MEMBER_ADDED: ({ member, role }) => `added ${person(member)} as ${ROLES[role].toLowerCase()}`,
   MEMBER_REMOVED: ({ member }) => `removed ${person(member)} from the project`,
+  MEMBER_LEFT: () => 'left the project',
   MEMBER_ROLE_CHANGED: ({ member, from, to }) =>
     `changed ${person(member)} from ${ROLES[from].toLowerCase()} to ${ROLES[to].toLowerCase()}`,
 };
