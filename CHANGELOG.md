@@ -2,6 +2,12 @@
 
 Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
 
+## 1.2.0 (19 December 2026)
+
+### Added
+- Earlier versions of an edited comment. Press "Edited" next to a comment to read them
+- The issue history shows who edited or deleted a comment, and whose comment was deleted
+
 ## 1.1.0 (19 December 2026)
 
 ### Added

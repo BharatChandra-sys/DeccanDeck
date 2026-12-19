@@ -136,6 +136,7 @@ Viewers can only use the GET requests. [Security](security.md) has the full list
 | `POST /api/issues/:issueId/comments` | `content` |
 | `GET /api/issues/:issueId/comments` | |
 | `PATCH /api/issues/:issueId/comments/:commentId` | `content` |
+| `GET /api/issues/:issueId/comments/:commentId/revisions` | |
 | `DELETE /api/issues/:issueId/comments/:commentId` | |
 
 Send the `version` you got when you loaded the issue. If someone saved first, you get a 409 and need to load it again.

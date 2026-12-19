@@ -16,7 +16,19 @@ Register with any name and email. The server is on a free plan and sleeps after 
 
 ## The problem
 
-In a small team, bugs arrive in chats, calls and GitHub. A few days later, nobody is sure who is fixing which one, what was already tried, or whether the fix was ever checked. Some bugs are marked as done without anyone having worked on them.
+In a small company, problems arrive from everywhere. A client calls, a tester writes in a group chat, a developer opens an issue on GitHub. Each one is known to somebody, but no one can see all of them.
+
+This is what usually goes wrong:
+
+- **No owner.** Everyone has seen the message, and everyone thinks someone else is fixing it.
+- **No order.** The loudest client is served first, while a more serious bug waits.
+- **No proof.** A bug is called fixed, but nobody checked it, and it comes back a week later.
+- **No memory.** When someone asks what was tried before, the answer is in an old chat, or with a person who has left.
+- **No control.** The records are spread over chat apps and other companies' servers.
+
+A shared spreadsheet helps for a while, but anyone can change or delete a row and nobody will know. Large tools solve this, but they cost more with every person and take time to set up.
+
+DeccanDesk is for the companies in between. They can install it on their own server, collect every problem in one place, and follow each one until the fix has been checked.
 
 ## How DeccanDesk solves it
 
@@ -34,7 +46,8 @@ Jira is built for organisations of every size. A company with ten or twenty peop
 | A cost that doesn't grow with the team | The code is free to use under the MIT licence. There is no charge per person, only the cost of hosting |
 | Room for all its records | DeccanDesk sets no limit on people, projects or issues. How much it can hold depends on the size of your database |
 | To start on the first day | One fixed workflow and four roles. Nothing has to be configured |
-| Control over its own data | It runs on your own server and database, and makes backups you can restore |
+| Control over its own data | It can run completely on your own server and database, and makes backups you can restore |
+| Records that can be trusted | Every change is kept with the person and the time. Edited comments keep their earlier versions |
 | To keep using GitHub | Issues are imported from your repositories and kept up to date |
 | To show clients the progress | Viewers can see everything in a project and change nothing |
 
@@ -48,7 +61,7 @@ Jira is built for organisations of every size. A company with ten or twenty peop
 
 - Severity, priority, assignee, due date and labels on every issue.
 - A list with search, filters and sorting, and a board where issues can be dragged to their next step.
-- Comments on each issue. You can edit and delete your own.
+- Comments on each issue. You can edit and delete your own. Earlier versions stay readable, and the history shows who deleted a comment.
 - If two people change the same issue at once, the second one is told instead of overwriting the first.
 
 **Working with GitHub**
@@ -182,6 +195,23 @@ npm run dev
 
 Open http://localhost:5174, register an account and create a project.
 
+### On a company's own server
+
+One computer can run everything. The server also delivers the website, so nothing else has to be hosted.
+
+You need Node.js and MongoDB. The tests run on MongoDB 8. It has to run as a [replica set](https://www.mongodb.com/docs/manual/tutorial/convert-standalone-to-replica-set/), even if it is a single computer, because DeccanDesk saves related changes in transactions.
+
+```bash
+npm ci --prefix client
+npm run build --prefix client
+npm ci --prefix server --omit=dev
+npm start --prefix server
+```
+
+In `server/.env`, set `NODE_ENV` to `production`, `MONGODB_URI` to your own database and `CLIENT_URL` to the address people will open. That address needs HTTPS, because browsers don't send the login cookie without it.
+
+The data then stays on your server. DeccanDesk only contacts GitHub, and only if you use the import.
+
 ### GitHub sign-in (optional)
 
 Importing from public repositories works without this step. To sign in with GitHub or use private repositories, register a GitHub App:
@@ -200,7 +230,7 @@ cd server
 npm test
 ```
 
-There are 182 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't.
+There are 183 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't.
 
 ## AI development experience
 

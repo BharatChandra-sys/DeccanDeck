@@ -106,6 +106,7 @@ classDiagram
         String content
         Date createdAt
         Date editedAt
+        Revision[] revisions
     }
     class ActivityLog {
         String action

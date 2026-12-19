@@ -4,7 +4,7 @@ The server runs on [Render](https://render.com) and the website on [Vercel](http
 
 `client/vercel.json` makes Vercel pass every `/api` request on to Render. The browser only sees the Vercel address, so the login cookie works without loosening its `SameSite=Strict` setting.
 
-If you want a single host instead, Express can serve the built website itself. Build `client` first, and it picks up `client/dist` when `NODE_ENV` is `production`.
+To run everything on one computer instead, such as a company's own server, follow [On a company's own server](../README.md#on-a-companys-own-server).
 
 ## 1. The server on Render
 

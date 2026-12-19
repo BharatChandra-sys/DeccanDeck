@@ -5,9 +5,11 @@ cd server
 npm test
 ```
 
-There are **182 tests** in 13 files.
+There are **183 tests** in 13 files.
 
-The last full run was on 19 December 2026: 181 passed and 1 failed. The failing test checks that the word "password" never appears in a response, and it was set off by the new `hasPassword` field, which only says whether an account has a password. The test was corrected to allow that one field, and its file was run again: all 21 tests passed.
+The last full run was on 19 December 2026, and all 183 passed.
+
+Each test file starts its own database. On a computer with little free memory, run `npx vitest run --maxWorkers=2` so that they don't all start at once.
 
 The tests send real HTTP requests to the app and use a real but temporary MongoDB. Most of them check that the wrong thing is refused, because that is where an app with private projects can go badly wrong.
 
@@ -54,10 +56,10 @@ GitHub is simulated in the tests, so they don't need an internet connection to G
 - Outsiders can't read or post
 - Archived issues can be read but not commented on
 
-**Home, notifications, labels, search and reports** (`workspace.test.js`, 20 tests)
+**Home, notifications, labels, search and reports** (`workspace.test.js`, 21 tests)
 - Search and lists never show anything from a project you aren't in
 - Notifications go to the right people, and never to the person who made the change
-- A comment can only be edited by its author
+- A comment can only be edited by its author, and every earlier version is kept
 - Changing the password logs out every other device
 
 **Importing from GitHub** (`github.test.js`, 19 tests)

@@ -57,7 +57,7 @@ When something behaves wrongly, the service is usually the place to look first.
 | `User` | Name, email (unique), password hash, session version, connected GitHub account |
 | `Project` | Name, description, owner, members, admins, viewers, labels, archived date |
 | `Issue` | Title, description, project, reporter, assignee, severity, priority, status, labels, due date, version, where it came from on GitHub |
-| `Comment` | Issue, author, text, when it was edited |
+| `Comment` | Issue, author, text, when it was edited, up to 50 earlier versions |
 | `ActivityLog` | Project, issue, who did it, what changed, request ID |
 | `Notification` | Who it is for, who caused it, what happened, when it was read. Deleted after 90 days |
 | `GithubRepo` | Which repositories a project follows, and how far it has read their changes |
@@ -69,6 +69,8 @@ When something behaves wrongly, the service is usually the place to look first.
 **Two people saving at once.** Each issue and project has a version number. If it changed after you loaded it, your save fails with a 409 instead of wiping out the other person's change.
 
 **History is saved with the change.** An issue and its history record are written in one transaction, so there is never a change without a record of it.
+
+**Edited comments keep their old text.** Everyone in the project can read the earlier versions. A deleted comment is really removed, because it may hold something that should never have been posted, but the history shows who deleted it and whose it was.
 
 **Archive, not delete.** An archived project or issue can still be read, but not changed. It can be restored later.
 

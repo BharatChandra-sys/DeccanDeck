@@ -22,6 +22,12 @@ export async function deleteComment(req, res) {
   res.json({ success: true, data: null });
 }
 
+export async function listRevisions(req, res) {
+  const commentId = objectIdSchema.parse(req.params.commentId);
+  const revisions = await commentService.listRevisions(req.issue, commentId);
+  res.json({ success: true, data: { revisions } });
+}
+
 export async function listComments(req, res) {
   const query = listCommentsSchema.parse(req.query);
   res.json({ success: true, data: await commentService.listComments(req.issue, query) });

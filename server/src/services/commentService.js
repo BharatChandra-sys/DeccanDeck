@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Comment } from '../models/Comment.js';
+import { Comment, MAX_REVISIONS } from '../models/Comment.js';
 import { AppError } from '../utils/AppError.js';
 import { paginationResult } from '../utils/pagination.js';
 import { recordActivity } from './activityService.js';
@@ -25,7 +25,7 @@ function assertNotArchived(issue) {
 }
 
 async function findComment(issue, commentId) {
-  const comment = await Comment.findOne({ _id: commentId, issue: issue._id });
+  const comment = await Comment.findOne({ _id: commentId, issue: issue._id }).select('+revisions');
   if (!comment) throw new AppError(404, 'COMMENT_NOT_FOUND', 'This comment no longer exists.');
   return comment;
 }
@@ -43,15 +43,25 @@ export async function createComment(context, { content }) {
   return toPublicComment(await comment.populate(AUTHOR));
 }
 
-export async function updateComment({ issue, userId }, commentId, { content }) {
+export async function updateComment(context, commentId, { content }) {
+  const { issue, userId } = context;
   assertNotArchived(issue);
   const comment = await findComment(issue, commentId);
   if (!comment.author.equals(userId)) {
     throw new AppError(403, 'NOT_COMMENT_AUTHOR', 'Only the person who wrote a comment can edit it.');
   }
-  comment.content = content;
-  if (comment.isModified('content')) comment.editedAt = new Date();
-  await comment.save();
+  if (comment.content !== content) {
+    const previous = { content: comment.content, writtenAt: comment.editedAt ?? comment.createdAt };
+    comment.set({
+      content,
+      editedAt: new Date(),
+      revisions: [...comment.revisions, previous].slice(-MAX_REVISIONS),
+    });
+    await mongoose.connection.transaction(async (session) => {
+      await comment.save({ session });
+      await recordActivity([{ action: 'COMMENT_EDITED' }], context, issue, session);
+    });
+  }
   return toPublicComment(await comment.populate(AUTHOR));
 }
 
@@ -62,10 +72,19 @@ export async function deleteComment(context, commentId) {
   if (!comment.author.equals(userId) && !hasRole(project, userId, 'admin')) {
     throw new AppError(403, 'NOT_COMMENT_AUTHOR', 'Only its author or an admin can delete a comment.');
   }
+  const entry = { action: 'COMMENT_DELETED', changes: { author: comment.author } };
   await mongoose.connection.transaction(async (session) => {
     await Comment.deleteOne({ _id: comment._id }, { session });
-    await recordActivity([{ action: 'COMMENT_DELETED' }], context, issue, session);
+    await recordActivity([entry], context, issue, session);
   });
+}
+
+export async function listRevisions(issue, commentId) {
+  const { content, createdAt, editedAt, revisions } = await findComment(issue, commentId);
+  return [
+    ...revisions.map((revision) => ({ content: revision.content, writtenAt: revision.writtenAt })),
+    { content, writtenAt: editedAt ?? createdAt },
+  ].reverse();
 }
 
 export async function listComments(issue, query) {

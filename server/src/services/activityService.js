@@ -23,6 +23,7 @@ export async function recordActivity(entries, context, issue, session) {
 
 const PEOPLE_IN = {
   ASSIGNEE_CHANGED: ['from', 'to'],
+  COMMENT_DELETED: ['author'],
   MEMBER_ADDED: ['member'],
   MEMBER_REMOVED: ['member'],
   MEMBER_LEFT: ['member'],
@@ -30,12 +31,13 @@ const PEOPLE_IN = {
 };
 
 async function nameThePeople(logs) {
-  const idsIn = (log) => (PEOPLE_IN[log.action] ?? []).map((field) => log.changes[field]);
+  const fieldsOf = (log) => (log.changes && PEOPLE_IN[log.action]) || [];
+  const idsIn = (log) => fieldsOf(log).map((field) => log.changes[field]);
   const ids = logs.flatMap(idsIn).filter(Boolean);
   const users = await User.find({ _id: { $in: ids } }).select('name');
   const people = new Map(users.map((user) => [user.id, toPerson(user)]));
   for (const log of logs) {
-    for (const field of PEOPLE_IN[log.action] ?? []) {
+    for (const field of fieldsOf(log)) {
       log.changes[field] = people.get(String(log.changes[field])) ?? null;
     }
   }

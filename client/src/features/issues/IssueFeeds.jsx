@@ -11,7 +11,7 @@ import {
 import { api } from '../../services/api.js';
 import { canActAs } from '../projects/roles.js';
 import { actorName, describeActivity } from './describeActivity.js';
-import { useCommentAction, useIssueFeed } from './issueQueries.js';
+import { useCommentAction, useIssueFeed, useRevisions } from './issueQueries.js';
 
 const linkClass =
   'min-h-8 text-small font-medium text-muted underline hover:text-ink disabled:opacity-60';
@@ -64,8 +64,38 @@ function EditComment({ issue, comment, onDone }) {
   );
 }
 
+function Revisions({ issue, comment }) {
+  const revisions = useRevisions(issue.id, comment.id);
+  return (
+    <div className="mt-3 rounded-md border border-line bg-canvas p-4">
+      <h4 className="text-small font-medium">Earlier versions</h4>
+      <QueryState query={revisions}>
+        {([, ...earlier]) =>
+          earlier.length === 0 ? (
+            <p className="mt-2 text-small text-muted">
+              This comment was edited before earlier versions were kept.
+            </p>
+          ) : (
+            <ol className="mt-3 space-y-4">
+              {earlier.map(({ content, writtenAt }) => (
+                <li key={writtenAt} className="text-small">
+                  <span className="text-muted">
+                    <TimeAgo value={writtenAt} />
+                  </span>
+                  <p className="mt-1 whitespace-pre-wrap wrap-anywhere">{content}</p>
+                </li>
+              ))}
+            </ol>
+          )
+        }
+      </QueryState>
+    </div>
+  );
+}
+
 function CommentItem({ issue, comment, canEdit, canDelete }) {
   const [isEditing, setIsEditing] = useState(false);
+  const [showsRevisions, setShowsRevisions] = useState(false);
   const remove = useCommentAction(
     issue,
     () => api.delete(`/issues/${issue.id}/comments/${comment.id}`),
@@ -79,8 +109,18 @@ function CommentItem({ issue, comment, canEdit, canDelete }) {
           <span className="font-medium">{comment.author.name}</span>{' '}
           <span className="text-muted">
             <TimeAgo value={comment.createdAt} />
-            {comment.editedAt && ', edited'}
           </span>
+          {comment.editedAt && (
+            <button
+              type="button"
+              aria-expanded={showsRevisions}
+              title="Show earlier versions"
+              onClick={() => setShowsRevisions(!showsRevisions)}
+              className={`${linkClass} ml-3`}
+            >
+              Edited
+            </button>
+          )}
         </p>
         {isEditing ? (
           <EditComment issue={issue} comment={comment} onDone={() => setIsEditing(false)} />
@@ -99,7 +139,7 @@ function CommentItem({ issue, comment, canEdit, canDelete }) {
                     className={linkClass}
                     disabled={remove.isPending}
                     title="Delete this comment?"
-                    message="It is removed for everyone and cannot be brought back. The history will show that a comment was deleted."
+                    message="It is removed for everyone and cannot be brought back. The history will show who deleted it and whose comment it was, but not the text."
                     confirmLabel="Yes, delete it"
                     onConfirm={() => remove.mutate()}
                   >
@@ -109,6 +149,7 @@ function CommentItem({ issue, comment, canEdit, canDelete }) {
               </div>
             )}
             <ErrorMessage error={remove.error} />
+            {showsRevisions && <Revisions issue={issue} comment={comment} />}
           </>
         )}
       </div>

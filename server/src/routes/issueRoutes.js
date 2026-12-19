@@ -31,3 +31,8 @@ issueRoutes.post('/:issueId/comments', canWork, commentController.createComment)
 issueRoutes.patch('/:issueId/comments/:commentId', canWork, commentController.updateComment);
 issueRoutes.delete('/:issueId/comments/:commentId', canWork, commentController.deleteComment);
 issueRoutes.get('/:issueId/comments', requireIssueMember, commentController.listComments);
+issueRoutes.get(
+  '/:issueId/comments/:commentId/revisions',
+  requireIssueMember,
+  commentController.listRevisions,
+);

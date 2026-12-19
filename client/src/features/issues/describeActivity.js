@@ -34,7 +34,10 @@ const DESCRIBE = {
     ]
       .filter(Boolean)
       .join(' and '),
-  COMMENT_DELETED: () => 'deleted a comment',
+  COMMENT_EDITED: () => 'edited a comment',
+  // Older records don't say whose comment it was.
+  COMMENT_DELETED: (changes) =>
+    changes ? `deleted a comment by ${person(changes.author)}` : 'deleted a comment',
   ISSUE_IMPORTED: ({ repo, number }) => `imported this from ${repo} #${number}`,
   GITHUB_UPDATED: ({ applied, kept }) =>
     [

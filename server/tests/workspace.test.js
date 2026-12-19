@@ -195,6 +195,29 @@ describe('comments', () => {
     expect(log.action).toBe('COMMENT_DELETED');
   });
 
+  it('keep every earlier version, and the history says who edited or deleted them', async () => {
+    const issue = await report(owner);
+    const base = `/issues/${issue.id}/comments`;
+    const { comment } = (await member.post(base, { content: 'One' })).body.data;
+    for (const content of ['Two', 'Two', 'Three']) {
+      await member.patch(`${base}/${comment.id}`, { content });
+    }
+
+    const res = await viewer.get(`${base}/${comment.id}/revisions`);
+    expect(res.body.data.revisions.map(({ content }) => content)).toEqual(['Three', 'Two', 'One']);
+    expect(res.body.data.revisions.at(-1).writtenAt).toBe(comment.createdAt);
+    expect((await outsider.get(`${base}/${comment.id}/revisions`)).status).toBe(404);
+
+    await owner.delete(`${base}/${comment.id}`);
+    const { activity } = (await viewer.get(`/issues/${issue.id}/activity`)).body.data;
+    expect(activity.map(({ action }) => action).slice(0, 3)).toEqual([
+      'COMMENT_DELETED',
+      'COMMENT_EDITED',
+      'COMMENT_EDITED',
+    ]);
+    expect(activity[0].changes.author).toMatchObject({ id: member.id });
+  });
+
   it('cannot be reached through a different issue', async () => {
     const [first, second] = [await report(owner), await report(owner)];
     const { comment } = (await owner.post(`/issues/${first.id}/comments`, { content: 'Hi' })).body.data;

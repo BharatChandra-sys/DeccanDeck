@@ -82,6 +82,13 @@ export function useMoveIssue(projectId) {
   });
 }
 
+export const useRevisions = (issueId, commentId) =>
+  useQuery({
+    queryKey: ['comments', issueId, 'revisions', commentId],
+    queryFn: async () =>
+      (await api.get(`/issues/${issueId}/comments/${commentId}/revisions`)).revisions,
+  });
+
 export function useCommentAction(issue, send, success) {
   const queryClient = useQueryClient();
   return useMutation({
