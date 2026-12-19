@@ -57,7 +57,7 @@ Render sets `PORT` itself.
 
 ## On Render's free plan
 
-- The server goes to sleep after about 15 minutes without visits. The next request can take up to a minute.
+- The server goes to sleep after about 15 minutes without visits. The next request can take up to a minute. To keep it awake, let a free service such as [cron-job.org](https://cron-job.org) open `/health/live` on the Render address every 10 minutes.
 - Files on its disk are lost at every restart. Leave `LOG_DIR` and `BACKUP_DIR` unset. Logs still appear in Render's dashboard.
 - Make backups from your own computer with `npm run backup`. See [Backup and restore](backup-recovery.md).
 

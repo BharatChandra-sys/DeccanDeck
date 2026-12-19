@@ -12,8 +12,6 @@ Built with MongoDB, Express, React and Node.js.
 
 **Live demo:** https://deccan-deck.vercel.app
 
-Register with any name and email. The server is on a free plan and sleeps after about 15 minutes without visits, so the first request can take up to a minute.
-
 ![Project overview](screenshots/dashboard.png)
 
 ## The problem
