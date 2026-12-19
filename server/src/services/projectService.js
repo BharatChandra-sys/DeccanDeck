@@ -7,7 +7,12 @@ import { paginationResult } from '../utils/pagination.js';
 import { recordActivity } from './activityService.js';
 import { unassignOpenIssues } from './issueService.js';
 import { assertCanManage, givenRole, roleOf } from './permissions.js';
-import { assertInOrganisation, findProjectFor, reserveMembership } from './projectAccess.js';
+import {
+  assertInOrganisation,
+  findProjectFor,
+  MANAGER_ROLES,
+  reserveMembership,
+} from './projectAccess.js';
 
 function toSummary(project, userId) {
   return {
@@ -31,9 +36,17 @@ export async function getProjectForMember(projectId, userId) {
 }
 
 // Saves a project change and its activity record together, or not at all.
+// The project's own version reveals a change of members. A change in the organisation needs a check.
 export async function saveProject(context, action, changes, alsoDo) {
+  const { project, userId } = context;
   await mongoose.connection.transaction(async (session) => {
-    await context.project.save({ session });
+    if (
+      project.$locals.manager &&
+      !(await reserveMembership(project.organisation, userId, session, MANAGER_ROLES))
+    ) {
+      throw new AppError(403, 'ROLE_REQUIRED', 'You no longer manage this organisation.');
+    }
+    await project.save({ session });
     await alsoDo?.(session);
     await recordActivity([{ action, changes }], context, null, session);
   });

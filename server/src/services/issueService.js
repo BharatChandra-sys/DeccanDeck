@@ -7,7 +7,7 @@ import { paginationResult } from '../utils/pagination.js';
 import { recordActivity } from './activityService.js';
 import { assertTransitionAllowed, isReopening } from './issueWorkflow.js';
 import { givenRole } from './permissions.js';
-import { findProjectFor } from './projectAccess.js';
+import { findProjectFor, reserveAccess } from './projectAccess.js';
 
 const PEOPLE = [
   { path: 'reporter', select: 'name' },
@@ -72,9 +72,10 @@ export async function reserveAssignee(projectId, assignee, session) {
 }
 
 // Saves an issue change and its activity records together, or not at all.
-async function changeIssue(context, version, applyChange, { isRestoring = false } = {}) {
+async function changeIssue(request, version, applyChange, { isRestoring = false, role } = {}) {
   const saved = await mongoose.connection.transaction(async (session) => {
-    const issue = await Issue.findById(context.issue._id).session(session);
+    const context = await reserveAccess(request, session, role);
+    const issue = await Issue.findById(request.issue._id).session(session);
     if (!issue) throw issueNotFound();
     if (isRestoring && !issue.archivedAt) {
       throw new AppError(409, 'ISSUE_NOT_ARCHIVED', 'This issue is not archived.');
@@ -89,7 +90,7 @@ async function changeIssue(context, version, applyChange, { isRestoring = false 
         'This issue was changed by someone else. Reload and try again.',
       );
     }
-    const entries = await applyChange(issue, session);
+    const entries = await applyChange(issue, context, session);
     if (entries.length > 0) {
       await issue.save({ session });
       await recordActivity(entries, context, issue, session);
@@ -130,10 +131,11 @@ function changeLabels(project, issue, labelIds) {
   return [{ action: 'LABELS_CHANGED', changes }];
 }
 
-export async function createIssue(context, input) {
-  const { project, userId } = context;
-  labelNames(project, input.labels);
+export async function createIssue(request, input) {
   const created = await mongoose.connection.transaction(async (session) => {
+    const context = await reserveAccess(request, session);
+    const { project, userId } = context;
+    labelNames(project, input.labels);
     if (input.assignee) await reserveAssignee(project._id, input.assignee, session);
     const [issue] = await Issue.create([{ ...input, project: project._id, reporter: userId }], {
       session,
@@ -199,12 +201,12 @@ export async function findIssues(filter, query) {
 export const listIssues = (project, query) =>
   findIssues({ ...issueFilter(query), project: project._id }, query);
 
-export function updateIssue(context, { version, labels, ...changes }) {
-  return changeIssue(context, version, async (issue, session) => {
+export function updateIssue(request, { version, labels, ...changes }) {
+  return changeIssue(request, version, async (issue, { project }, session) => {
     if (issue.status === 'CLOSED') {
       throw new AppError(409, 'ISSUE_CLOSED', 'A closed issue cannot be edited.');
     }
-    const entries = labels ? changeLabels(context.project, issue, labels) : [];
+    const entries = labels ? changeLabels(project, issue, labels) : [];
     for (const [field, value] of Object.entries(changes)) {
       const from = issue[field];
       issue[field] = value;
@@ -219,8 +221,8 @@ export function updateIssue(context, { version, labels, ...changes }) {
   });
 }
 
-export function transitionIssue(context, { version, status, reason }) {
-  return changeIssue(context, version, (issue) => {
+export function transitionIssue(request, { version, status, reason }) {
+  return changeIssue(request, version, (issue, context) => {
     assertTransitionAllowed({ ...context, issue }, status, reason);
     const from = issue.status;
     issue.status = status;
@@ -233,28 +235,28 @@ export function transitionIssue(context, { version, status, reason }) {
   });
 }
 
-export function archiveIssue(context, { version }) {
-  return changeIssue(context, version, (issue) => {
+export function archiveIssue(request, { version }) {
+  const archive = (issue) => {
     issue.archivedAt = new Date();
     return [{ action: 'ISSUE_ARCHIVED' }];
-  });
+  };
+  return changeIssue(request, version, archive, { role: 'admin' });
 }
 
-export function restoreIssue(context, { version }) {
-  const { project } = context;
-  const canWork = (userId) =>
+export function restoreIssue(request, { version }) {
+  const canWork = (project, userId) =>
     project.members.some((id) => id.equals(userId)) && givenRole(project, userId) !== 'viewer';
-  const restore = (issue) => {
+  const restore = (issue, { project }) => {
     const entries = [{ action: 'ISSUE_RESTORED' }];
     issue.archivedAt = null;
     // The assignee may have left the project while the issue was archived.
-    if (issue.assignee && !canWork(issue.assignee)) {
+    if (issue.assignee && !canWork(project, issue.assignee)) {
       entries.push({ action: 'ASSIGNEE_CHANGED', changes: { from: issue.assignee, to: null } });
       issue.assignee = null;
     }
     return entries;
   };
-  return changeIssue(context, version, restore, { isRestoring: true });
+  return changeIssue(request, version, restore, { isRestoring: true, role: 'admin' });
 }
 
 export async function unassignOpenIssues(context, memberId, session) {

@@ -238,7 +238,7 @@ cd server
 npm test
 ```
 
-There are 201 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't.
+There are 220 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't. GitHub also runs them, and builds the website, after every push to `main`.
 
 ## AI development experience
 

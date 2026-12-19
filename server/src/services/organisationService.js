@@ -8,11 +8,25 @@ import { AppError } from '../utils/AppError.js';
 import { paginationResult } from '../utils/pagination.js';
 import { recordActivity } from './activityService.js';
 import { unassignOpenIssues } from './issueService.js';
-import { MANAGER_ROLES } from './projectAccess.js';
+import { MANAGER_ROLES, reserveMembership } from './projectAccess.js';
 import { listProjects } from './projectService.js';
 
 const isManager = ({ role }) => MANAGER_ROLES.includes(role);
 const inTransaction = (work) => mongoose.connection.transaction(work);
+
+// The person's role may have been taken away since the request was checked.
+export const asManager = ({ organisation, userId, membership }, work) =>
+  inTransaction(async (session) => {
+    if (!(await reserveMembership(organisation._id, userId, session, [membership.role]))) {
+      throw new AppError(
+        403,
+        'ORGANISATION_ROLE_REQUIRED',
+        'Your role in this organisation no longer allows this.',
+      );
+    }
+    return work(session);
+  });
+
 const toPerson = (user) => (user ? { id: String(user._id), name: user.name } : null);
 
 export const toSummary = ({ organisation, role, title }) => ({
@@ -98,7 +112,7 @@ export async function renameOrganisation(context, { name }) {
   const { organisation } = context;
   const from = organisation.name;
   if (from !== name) {
-    await inTransaction(async (session) => {
+    await asManager(context, async (session) => {
       organisation.name = name;
       await organisation.save({ session });
       const entry = { action: 'ORGANISATION_RENAMED', changes: { from, to: name } };
@@ -153,7 +167,7 @@ async function changePersonRole(context, person, role, session) {
 
 export async function changePerson(context, personId, { role, title }) {
   const { organisation, userId } = context;
-  await inTransaction(async (session) => {
+  await asManager(context, async (session) => {
     const person = await findPerson(organisation, personId, session);
     if (!person.user.equals(userId)) assertCanGive(context, person.role);
     if (role && role !== person.role) await changePersonRole(context, person, role, session);
@@ -195,7 +209,7 @@ async function takeOutOfProjects(context, personId, action, session) {
 export async function removePerson(context, personId) {
   const { organisation, userId } = context;
   const isLeaving = String(personId) === String(userId);
-  await inTransaction(async (session) => {
+  await asManager(context, async (session) => {
     const person = await findPerson(organisation, personId, session);
     if (person.role === 'owner') {
       throw new AppError(409, 'OWNER_NOT_REMOVABLE', 'Make someone else the owner first.');

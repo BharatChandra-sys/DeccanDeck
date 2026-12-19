@@ -4,7 +4,7 @@ import { Invite } from '../models/Invite.js';
 import { Membership } from '../models/Membership.js';
 import { Organisation } from '../models/Organisation.js';
 import { AppError } from '../utils/AppError.js';
-import { assertCanGive, recordForOrganisation, toSummary } from './organisationService.js';
+import { asManager, assertCanGive, recordForOrganisation, toSummary } from './organisationService.js';
 
 const LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -24,7 +24,7 @@ export async function createInvite(context, { role, title }) {
   const { organisation, userId } = context;
   assertCanGive(context, role);
   const token = randomBytes(32).toString('base64url');
-  const invite = await inTransaction(async (session) => {
+  const invite = await asManager(context, async (session) => {
     const fields = {
       organisation: organisation._id,
       role,
@@ -52,7 +52,7 @@ export async function listInvites({ organisation }) {
 }
 
 export async function cancelInvite(context, inviteId) {
-  await inTransaction(async (session) => {
+  await asManager(context, async (session) => {
     const invite = await Invite.findOne({
       _id: inviteId,
       organisation: context.organisation._id,

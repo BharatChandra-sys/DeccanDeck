@@ -5,9 +5,9 @@ cd server
 npm test
 ```
 
-There are **201 tests** in 14 files.
+There are **220 tests** in 15 files.
 
-The last full run was on 19 December 2026, and all 201 passed.
+The last full run was on 19 December 2026, and all 220 passed.
 
 Each test file starts its own database. On a computer with little free memory, run `npx vitest run --maxWorkers=2` so that they don't all start at once.
 
@@ -53,6 +53,11 @@ GitHub is simulated in the tests, so they don't need an internet connection to G
 - Only the owner can choose admins, and there is always exactly one owner
 - A removed person loses every project at once. If any part fails, nothing changes
 
+**Losing access during a request** (`lostAccess.test.js`, 19 tests)
+- Someone is removed or made a viewer after their request passed the first check, but before it is saved. Reporting, editing and moving issues, and writing, editing and deleting comments are all refused, and nothing is saved
+- The same for a project or issue that was just archived, and for an admin who just lost that role in the organisation
+- Twelve comments sent at the same moment are all saved
+
 **Issues** (`issues.test.js`, 32 tests)
 - Every status change that isn't allowed is refused
 - Only the right person can start, resolve, close or reopen
@@ -96,7 +101,7 @@ On 19 December 2026, all 25 pages of version 1.1.0 were opened in Chrome at 1280
 
 The live site was then checked on the same day: registering, creating a project, reporting an issue, moving it, commenting, reports, search and logging out all worked, and skipping a step was refused.
 
-Organisations (version 1.3.0) were tried in Chrome on the same day with two people on a temporary database. One created an organisation and an invite link. The other registered through the link and created a project. The owner managed it, then removed them, and after that they could no longer open the project. The people, invites and settings pages were also opened at phone width.
+Organisations (version 1.3.0) were tried in Chrome on the same day with two people on a temporary database. One created an organisation and an invite link. The other registered through the link and created a project. The owner managed it, then removed them, and after that they could no longer open the project. The people, invites and settings pages were also opened at phone width. The same steps passed on the live site with version 1.3.1.
 
 ## Bugs found by testing
 
@@ -107,6 +112,7 @@ Organisations (version 1.3.0) were tried in Chrome on the same day with two peop
 | The activity page didn't update after an issue changed | Running the site in Chrome | The page now reloads its data after a change |
 | An account made through GitHub, without a password, could have accepted a placeholder password | Reviewing the new sign-in code | Password login is refused until a password is set, with a test for it |
 | On a slow connection, a project could be created outside its organisation | Trying version 1.3.0 on the live site | The form waits until the list of organisations has loaded |
+| Someone removed from a project while their request was being handled could still have it saved | A review of the code before submission | Access is checked again inside the transaction, with tests for each kind of change |
 
 ## Not tested yet
 

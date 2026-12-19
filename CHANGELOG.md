@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
 
+## 1.3.2 (19 December 2026)
+
+### Fixed
+- Someone removed or given a lower role while their request was being handled could still have that one change saved. Access is now checked again in the transaction that saves it
+
+### Added
+- The tests and the website build run on GitHub after every push to main
+
 ## 1.3.1 (19 December 2026)
 
 ### Fixed

@@ -13,6 +13,7 @@ import {
   searchOpenIssues,
 } from './githubClient.js';
 import { reserveAssignee } from './issueService.js';
+import { reserveAccess } from './projectAccess.js';
 
 const MAX_REPOS = 5;
 const MAX_CHANGE_PAGES = 3;
@@ -113,8 +114,8 @@ async function connectRepo(project, name, source, session) {
 }
 
 // The search runs again here, so the saved text comes from GitHub and not from the browser.
-export async function importIssues(context, { numbers, assignee, priority, severity, ...query }) {
-  const { project, userId } = context;
+export async function importIssues(request, { numbers, assignee, priority, severity, ...query }) {
+  const { userId } = request;
   const { token, source } = await findRepoAccess(userId, query.repo);
   const { repo, items } = await searchOpenIssues(query.repo, query, token);
   const chosen = items.filter((item) => numbers.includes(item.number));
@@ -127,6 +128,8 @@ export async function importIssues(context, { numbers, assignee, priority, sever
   }
 
   return mongoose.connection.transaction(async (session) => {
+    const context = await reserveAccess(request, session, 'admin');
+    const { project } = context;
     const existing = await Issue.find({
       project: project._id,
       'github.id': { $in: chosen.map((item) => item.id) },

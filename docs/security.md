@@ -45,7 +45,7 @@ A different website could try to send a request using your cookie. Two things st
 
 Someone whose role is too low gets a 403. Someone outside the project gets a 404, because a 403 would confirm that the project exists.
 
-The website hides buttons you can't use, but the server makes the decision.
+The website hides buttons you can't use, but the server makes the decision. It checks the role when a request arrives, and for issues, comments and imports again in the transaction that saves the change. If someone is removed in between, their change is refused.
 
 ## Who can do what in an organisation
 

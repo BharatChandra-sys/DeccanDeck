@@ -76,6 +76,8 @@ When something behaves wrongly, the service is usually the place to look first.
 
 **Two people saving at once.** Each issue and project has a version number. If it changed after you loaded it, your save fails with a 409 instead of wiping out the other person's change.
 
+**Losing access counts at once.** Saving an issue or comment also writes to its project, and removing a member does too. MongoDB doesn't let two transactions change the same record at once, so one of them has to start again and sees the new situation. The price is that writes in one project wait for each other, which is fine for teams of this size.
+
 **History is saved with the change.** An issue and its history record are written in one transaction, so there is never a change without a record of it.
 
 **Edited comments keep their old text.** Everyone in the project can read the earlier versions. A deleted comment is really removed, because it may hold something that should never have been posted, but the history shows who deleted it and whose it was.
