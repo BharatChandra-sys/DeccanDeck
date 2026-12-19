@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
 
+## 1.3.4 (19 December 2026)
+
+### Added
+- A place on the Organisations page to paste an invite link. Before this, a link could only be opened
+
 ## 1.3.3 (19 December 2026)
 
 ### Changed

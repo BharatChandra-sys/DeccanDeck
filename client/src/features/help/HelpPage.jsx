@@ -30,6 +30,10 @@ const QUESTIONS = [
     'Open Organisations and create one. Then create an invite link for each person under Invites and send it to them. When you create a project, choose the organisation it belongs to.',
   ],
   [
+    'How do I join an organisation?',
+    'Ask its owner or an admin for an invite link. Open the link, or paste it under Organisations, and press Join.',
+  ],
+  [
     'What happens when someone leaves the company?',
     'An owner or admin removes them on the People page of the organisation. They lose access to all of its projects at once, and their open issues are unassigned.',
   ],

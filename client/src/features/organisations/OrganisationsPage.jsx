@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import {
   Button,
@@ -12,6 +13,39 @@ import { api } from '../../services/api.js';
 import { useTitle } from '../../services/useTitle.js';
 import { useOrganisationAction, useOrganisations } from './organisationQueries.js';
 import { ORGANISATION_ROLES } from './organisationRoles.js';
+
+// Accepts the whole link, or only the part after the #.
+const tokenIn = (text) => text.trim().split('#').pop().match(/^[\w-]{20,100}$/)?.[0];
+
+function JoinOrganisation() {
+  const navigate = useNavigate();
+  const [error, setError] = useState();
+  const submit = (event) => {
+    event.preventDefault();
+    const token = tokenIn(new FormData(event.currentTarget).get('link'));
+    if (token) navigate(`/join#${token}`);
+    else setError('This is not a complete invite link. Copy the whole link and try again.');
+  };
+  return (
+    <section className={`${cardClass} p-5 sm:p-6`}>
+      <h2 className="text-card">Join an organisation</h2>
+      <p className="mt-1 text-small text-muted">
+        Ask its owner or an admin for an invite link, then paste it here or open it.
+      </p>
+      <form onSubmit={submit} className="mt-4 space-y-5">
+        <Field
+          label="Invite link"
+          name="link"
+          required
+          autoComplete="off"
+          error={error}
+          onChange={() => setError(undefined)}
+        />
+        <Button type="submit">Continue</Button>
+      </form>
+    </section>
+  );
+}
 
 function NewOrganisation() {
   const navigate = useNavigate();
@@ -57,8 +91,7 @@ export function OrganisationsPage() {
       <div>
         <h1 className="text-page">Organisations</h1>
         <p className="mt-1 text-small text-muted">
-          An organisation keeps the people and projects of one company together. To join one, open
-          the invite link from its admin.
+          An organisation keeps the people and projects of one company together.
         </p>
       </div>
       <QueryState query={organisations}>
@@ -80,6 +113,7 @@ export function OrganisationsPage() {
           )
         }
       </QueryState>
+      <JoinOrganisation />
       <NewOrganisation />
     </div>
   );
