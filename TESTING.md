@@ -94,7 +94,6 @@ It has no automated tests in this repository. On 17 December 2026, version 1.0.0
 
 ## Not tested yet
 
-- The request limits behind both Vercel and Render
 - Signing in with a real GitHub account and importing from a real private repository
 - Restoring a backup of the real Atlas database
 - Losing the database while a request is running

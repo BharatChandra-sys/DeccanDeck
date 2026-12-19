@@ -26,11 +26,11 @@ Add these environment variables in Render's dashboard, not in a file:
 | `MONGODB_URI` | Atlas connection string, with its own database name |
 | `JWT_SECRET` | A new random secret, not the one from your computer |
 | `CLIENT_URL` | The Vercel address, such as `https://example.vercel.app`, without a slash at the end |
-| `TRUST_PROXY_HOPS` | Start with `1` |
+| `TRUST_PROXY_HOPS` | `1` |
 
 Render sets `PORT` itself.
 
-`TRUST_PROXY_HOPS` is the number of proxies between the visitor and the server. If it's too low, many visitors share one login limit. If it's too high, someone can fake their address to get around it. Requests pass through both Vercel and Render here, so check it before relying on the limits that count by network address.
+`TRUST_PROXY_HOPS` is the number of proxies between the visitor and the server. If it's too low, many visitors share one login limit. If it's too high, someone can fake their address to get around it. With `1`, the server sees the address of a proxy and not the visitor, so the limits that count by network address are shared between visitors. It stays at `1` because the Render address can also be opened directly, and a higher number would let someone there fake their address. The limits for logged-in people count by account and are not affected.
 
 ## 2. The website on Vercel
 

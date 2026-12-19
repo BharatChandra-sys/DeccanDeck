@@ -2,7 +2,7 @@
 
 DeccanDesk is an issue tracker for small software teams, built with MongoDB, Express, React and Node.js.
 
-**Live demo:** being set up, the address will be added here
+**Live demo:** https://deccan-deck.vercel.app
 
 The server is on a free plan and sleeps after about 15 minutes without visits, so the first request can take up to a minute. You can register with any name and email.
 
