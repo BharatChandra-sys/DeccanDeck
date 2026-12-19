@@ -106,6 +106,7 @@ Organisations (version 1.3.0) were tried in Chrome on the same day with two peop
 | A deleted user could still create a project | Extending a test written by Code0 | Every route looks the user up |
 | The activity page didn't update after an issue changed | Running the site in Chrome | The page now reloads its data after a change |
 | An account made through GitHub, without a password, could have accepted a placeholder password | Reviewing the new sign-in code | Password login is refused until a password is set, with a test for it |
+| On a slow connection, a project could be created outside its organisation | Trying version 1.3.0 on the live site | The form waits until the list of organisations has loaded |
 
 ## Not tested yet
 

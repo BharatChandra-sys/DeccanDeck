@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
 
+## 1.3.1 (19 December 2026)
+
+### Fixed
+- On a slow connection, a new project could be saved outside the organisation it was meant for. The form now waits until the organisations have loaded
+
 ## 1.3.0 (19 December 2026)
 
 ### Added
