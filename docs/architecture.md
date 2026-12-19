@@ -4,15 +4,15 @@ A React app, one Express server and one MongoDB database. I didn't split it into
 
 Online, the website is on Vercel and the server is on Render:
 
+```mermaid
+%%{init: {"theme": "neutral"}}%%
+flowchart LR
+    browser[Browser] --> site[React website on Vercel]
+    site -->|/api requests| api[Express server on Render]
+    api --> db[(MongoDB Atlas)]
 ```
-Browser
-   |
-Vercel -- the website
-   |  passes on /api requests
-Render -- Express
-   |
-MongoDB Atlas
-```
+
+[Diagrams](diagrams.md) shows the classes, issue states and the most important requests step by step.
 
 The browser only ever talks to the Vercel address. That matters for the login cookie, which is `SameSite=Strict` and would not be sent to a different site.
 

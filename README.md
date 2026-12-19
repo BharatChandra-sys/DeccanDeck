@@ -1,6 +1,10 @@
+<img src="client/public/favicon.svg" alt="DeccanDesk logo" width="72">
+
 # DeccanDesk
 
-**DeccanDesk helps small software teams take a bug from the first report to a checked fix.** It brings together bugs the team reports and issues from its GitHub repositories, gives each one an owner, and makes sure no step is skipped on the way to closing it.
+**Bug and issue management for small companies that need what Jira does, without its cost or setup.**
+
+DeccanDesk takes a bug from the first report to a checked fix. It brings together problems the team reports and issues from its GitHub repositories, gives each one an owner, and keeps the full history.
 
 Built with MongoDB, Express, React and Node.js.
 
@@ -21,12 +25,22 @@ In a small team, bugs arrive in chats, calls and GitHub. A few days later, nobod
 3. **Fix.** The issue moves through Reported, Triaged, In progress, Resolved and Closed. The server refuses to skip a step, and reopening needs a reason.
 4. **Look back.** Every change is recorded with the person and the time, so the team can see what happened and who did it.
 
-## Who it is for
+## Why a small company would use it
 
-- **Team leads**, who need to see what is open, critical, overdue or waiting for someone.
-- **Developers**, who want one list of their own work from every project.
-- **Testers and support staff**, who report a problem and want to know when it is fixed.
-- **Clients or managers**, who can follow the progress as viewers without changing anything.
+Jira is built for organisations of every size. A company with ten or twenty people often uses a small part of it, but pays for each person and needs someone to set it up.
+
+| What a small company needs | What DeccanDesk does |
+|---|---|
+| A cost that doesn't grow with the team | The code is free to use under the MIT licence. There is no charge per person, only the cost of hosting |
+| Room for all its records | DeccanDesk sets no limit on people, projects or issues. How much it can hold depends on the size of your database |
+| To start on the first day | One fixed workflow and four roles. Nothing has to be configured |
+| Control over its own data | It runs on your own server and database, and makes backups you can restore |
+| To keep using GitHub | Issues are imported from your repositories and kept up to date |
+| To show clients the progress | Viewers can see everything in a project and change nothing |
+
+**An example.** A software company with 12 people looks after websites for five shops. Each shop is one project. Support staff report problems, the team lead decides what is urgent, developers see their work from all five shops on one page, and each shop owner can follow their own project as a viewer.
+
+**When Jira is the better choice.** DeccanDesk has no sprints, custom workflows, time tracking or add-ons. A company that depends on those should use Jira.
 
 ## Features
 
@@ -92,14 +106,16 @@ On a phone, in dark mode:
 
 There is one React app, one Express server and one MongoDB database.
 
+```mermaid
+%%{init: {"theme": "neutral"}}%%
+flowchart LR
+    browser[Browser] --> site[React website on Vercel]
+    site -->|/api requests| api[Express server on Render]
+    api --> db[(MongoDB Atlas)]
+    api -->|read only| github[GitHub API]
 ```
-Browser (React)
-   |  JSON over HTTP, login kept in a cookie
-Express
-   routes -> middleware -> controllers -> services -> models
-   |
-MongoDB Atlas
-```
+
+Inside the server, a request passes through these layers in order:
 
 - **Routes** list the addresses and the checks that run before each one.
 - **Middleware** checks the login, the role in the project and the request limits.
@@ -107,7 +123,7 @@ MongoDB Atlas
 - **Services** hold the rules, such as who may close an issue.
 - **Models** describe what is stored.
 
-Online, the website is on Vercel and the server is on Render. Vercel passes every `/api` request on to Render, so the browser only sees one address. [How DeccanDesk is put together](docs/architecture.md) explains the decisions behind this.
+Vercel passes every `/api` request on to Render, so the browser only sees one address. [Architecture](docs/architecture.md) explains the decisions behind this, and [Diagrams](docs/diagrams.md) has the UML diagrams: use cases, classes, issue states, sequences and deployment.
 
 ## Setup
 
@@ -211,6 +227,7 @@ Two AI tools were used. **Claude Code** wrote most of the code, the tests and th
 ## More documents
 
 - [Architecture](docs/architecture.md)
+- [Diagrams](docs/diagrams.md)
 - [API](docs/API.md)
 - [Security](docs/security.md)
 - [Putting it online](docs/deployment.md)
@@ -218,3 +235,7 @@ Two AI tools were used. **Claude Code** wrote most of the code, the tests and th
 - [Testing](TESTING.md)
 - [How AI was used](AI_USAGE.md)
 - [Changelog](CHANGELOG.md)
+
+## License
+
+DeccanDesk is released under the [MIT License](LICENSE). You can use, change and share it, also in a company, as long as you keep the licence text.

@@ -52,7 +52,7 @@ Render sets `PORT` itself.
 ## GitHub sign-in (optional)
 
 1. Copy the four `GITHUB_APP_` values from `server/.env` to Render's environment variables. Set all four, or none.
-2. In the GitHub App's settings, add `https://YOUR-VERCEL-ADDRESS/api/auth/github/callback` as a callback URL.
+2. In the GitHub App's settings, add `https://YOUR-VERCEL-ADDRESS/api/auth/github/callback` as a second redirect URI.
 3. Change the setup URL to `https://YOUR-VERCEL-ADDRESS/account/github?result=installed`.
 
 ## On Render's free plan

@@ -9,7 +9,7 @@ There are **182 tests** in 13 files.
 
 The last full run was on 19 December 2026: 181 passed and 1 failed. The failing test checks that the word "password" never appears in a response, and it was set off by the new `hasPassword` field, which only says whether an account has a password. The test was corrected to allow that one field, and its file was run again: all 21 tests passed.
 
-The tests send real HTTP requests to the app and use a real but temporary MongoDB. Most of them check that the wrong thing is refused, because that is where a tracker with private projects can go badly wrong.
+The tests send real HTTP requests to the app and use a real but temporary MongoDB. Most of them check that the wrong thing is refused, because that is where an app with private projects can go badly wrong.
 
 GitHub is simulated in the tests, so they don't need an internet connection to GitHub or an account.
 
@@ -83,6 +83,10 @@ GitHub is simulated in the tests, so they don't need an internet connection to G
 
 It has no automated tests in this repository. On 17 December 2026, version 1.0.0 was run in Chrome by a script with four people, one for each role. They created a project, reported and moved issues, commented, searched and used the board. It was also checked at phone width and in dark mode.
 
+On 19 December 2026, all 25 pages of version 1.1.0 were opened in Chrome at 1280 and 360 pixels wide, in light and dark mode. Creating projects, labels, members, issues and comments, archiving and restoring, notifications, search and the account pages were tried as well. The colours were changed after that, and only the main pages were looked at again.
+
+The live site was then checked on the same day: registering, creating a project, reporting an issue, moving it, commenting, reports, search and logging out all worked, and skipping a step was refused.
+
 ## Bugs found by testing
 
 | Bug | How it was found | Fix |
@@ -97,5 +101,6 @@ It has no automated tests in this repository. On 17 December 2026, version 1.0.0
 - Signing in with a real GitHub account and importing from a real private repository
 - Restoring a backup of the real Atlas database
 - Losing the database while a request is running
+- Dragging cards on the board in version 1.1.0
 - Many people using it at the same time
 - Browsers other than Chrome

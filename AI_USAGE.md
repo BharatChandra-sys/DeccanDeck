@@ -14,7 +14,7 @@ Two AI tools were used on this project:
 | Code0 said | Checked | Decision |
 |---|---|---|
 | A short `JWT_SECRET` is accepted | Wrong. The server won't start with fewer than 32 characters | Rejected |
-| Tokens survive a password change | There is no password change feature | Doesn't apply |
+| Tokens survive a password change | There was no password change feature at that time | Doesn't apply |
 | A token still works after logout | **True.** A copied token was used after logging out, and it worked | Fixed |
 | `/me` needs a rate limit because tokens can be guessed | Not realistic. The tokens are signed with a long secret | Rejected |
 | Deleted users are already handled | **Wrong.** Only `/me` checked. A deleted user could still create a project | Fixed |
