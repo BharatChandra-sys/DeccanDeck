@@ -1,5 +1,5 @@
-export const THEMES = ['system', 'light', 'dark'];
-export const ACCENTS = ['green', 'blue', 'plum', 'graphite'];
+export const THEMES = ['light', 'dark', 'system'];
+export const ACCENTS = ['blue', 'green', 'plum', 'graphite'];
 
 const listeners = new Set();
 

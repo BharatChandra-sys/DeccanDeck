@@ -85,7 +85,7 @@ function MonthGrid({ days, month, byDay, projectId }) {
                 dateTime={day}
                 aria-current={isToday ? 'date' : undefined}
                 className={`flex size-6 items-center justify-center rounded-full text-caption tabular-nums ${
-                  isToday ? 'bg-accent font-semibold text-on-accent' : ''
+                  isToday ? 'bg-accent-fill font-semibold text-on-accent' : ''
                 } ${!isToday && !day.startsWith(month) ? 'text-muted' : ''}`}
               >
                 <span aria-hidden="true">{Number(day.slice(8))}</span>

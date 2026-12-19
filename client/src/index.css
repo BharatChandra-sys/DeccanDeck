@@ -17,35 +17,41 @@
 
 :root,
 [data-scheme] {
-  --canvas: light-dark(#f7f7f8, #101113);
-  --surface: light-dark(#ffffff, #17181b);
-  --raised: light-dark(#f0f1f2, #222428);
-  --line: light-dark(#dedfe3, #303238);
-  --edge: light-dark(#85888f, #7a7d86);
-  --ink: light-dark(#17181b, #ececee);
-  --muted: light-dark(#5a5d64, #a6a9b0);
-  --accent: light-dark(#17694f, #6cc7a3);
-  --on-accent: light-dark(#ffffff, #101113);
-  --danger: light-dark(#b3261e, #f28b82);
-  --danger-soft: light-dark(#fbebea, #35201f);
-  --warn: light-dark(#8a4b00, #e8ac5c);
-  --done: light-dark(#17694f, #6cc7a3);
-}
-
-[data-accent='green'] {
-  --accent: light-dark(#17694f, #6cc7a3);
+  --canvas: light-dark(#ffffff, #0d1117);
+  --surface: light-dark(#ffffff, #151b23);
+  --raised: light-dark(#f0f2f5, #212830);
+  --line: light-dark(#d1d9e0, #3d444d);
+  --edge: light-dark(#818b98, #717984);
+  --ink: light-dark(#1f2328, #f0f6fc);
+  --muted: light-dark(#59636e, #9ba3ad);
+  --accent: light-dark(#0969da, #58a6ff);
+  --accent-fill: light-dark(#0969da, #1f6feb);
+  --on-accent: light-dark(#ffffff, #ffffff);
+  --danger: light-dark(#cf222e, #ff7b72);
+  --danger-fill: light-dark(#cf222e, #cf3a37);
+  --danger-soft: light-dark(#ffebe9, #33191c);
+  --warn: light-dark(#8a5a00, #d29922);
+  --done: light-dark(#1a7f37, #3fb950);
 }
 
 [data-accent='blue'] {
-  --accent: light-dark(#1d5fae, #86b7f2);
+  --accent: light-dark(#0969da, #58a6ff);
+  --accent-fill: light-dark(#0969da, #1f6feb);
+}
+
+[data-accent='green'] {
+  --accent: light-dark(#1a7f37, #3fb950);
+  --accent-fill: light-dark(#1a7f37, #238636);
 }
 
 [data-accent='plum'] {
-  --accent: light-dark(#7a3b8f, #d3a3e3);
+  --accent: light-dark(#7a45d6, #b892ff);
+  --accent-fill: light-dark(#7a45d6, #8957e5);
 }
 
 [data-accent='graphite'] {
-  --accent: light-dark(#33363d, #d0d2d8);
+  --accent: light-dark(#3d444d, #c4ccd5);
+  --accent-fill: light-dark(#3d444d, #656c76);
 }
 
 /* The only text sizes in the app. Tailwind's own scale is switched off. */
@@ -82,8 +88,10 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-danger-fill: var(--danger-fill);
   --color-on-accent: var(--on-accent);
-  --color-accent-soft: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --color-accent-soft: color-mix(in srgb, var(--accent) 8%, var(--surface));
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);

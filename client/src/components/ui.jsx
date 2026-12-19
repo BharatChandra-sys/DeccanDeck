@@ -2,10 +2,10 @@ import { useEffect, useId, useReducer, useRef } from 'react';
 import { formatDateTime, formatTimeAgo } from '../services/format.js';
 
 const VARIANTS = {
-  primary: 'bg-accent text-on-accent hover:opacity-90',
+  primary: 'bg-accent-fill text-on-accent hover:opacity-90',
   secondary: 'border border-line bg-surface text-ink hover:border-edge',
   danger: 'border border-line bg-surface text-danger hover:border-danger',
-  destructive: 'bg-danger text-on-accent hover:opacity-90',
+  destructive: 'bg-danger-fill text-on-accent hover:opacity-90',
 };
 
 export const buttonClass = (variant = 'primary') =>

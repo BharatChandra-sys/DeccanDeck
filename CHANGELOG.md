@@ -19,7 +19,7 @@ Versions follow [semantic versioning](https://semver.org). The first number chan
 
 ### Changed
 - Members and Settings are separate pages
-- New logo, and the same text sizes and spacing on every page
+- New logo, simpler colours with a light theme by default, and the same text sizes and spacing on every page
 - Failed logins are counted per account, so one person's mistakes don't lock out everyone on the same network
 - The website runs on port 5174 during development. It was 5173
 

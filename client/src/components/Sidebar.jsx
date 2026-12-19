@@ -52,7 +52,7 @@ function UnreadCount() {
   const { data } = useNotifications('unread=true&limit=1');
   if (!data?.unreadCount) return null;
   return (
-    <span className="ml-auto rounded-full bg-accent px-2 py-0.5 text-caption font-semibold tabular-nums text-on-accent">
+    <span className="ml-auto rounded-full bg-accent-fill px-2 py-0.5 text-caption font-semibold tabular-nums text-on-accent">
       {data.unreadCount > 99 ? '99+' : data.unreadCount}
       <span className="sr-only"> unread</span>
     </span>
