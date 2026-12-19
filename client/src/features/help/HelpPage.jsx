@@ -2,6 +2,7 @@ import { cardClass } from '../../components/ui.jsx';
 import { useTitle } from '../../services/useTitle.js';
 import { useAbout } from '../auth/authQueries.js';
 import { LEVELS, StatusBadge, STATUSES } from '../issues/issueLabels.jsx';
+import { ORGANISATION_ROLE_HELP, ORGANISATION_ROLES } from '../organisations/organisationRoles.js';
 import { ROLE_HELP, ROLES } from '../projects/roles.js';
 
 const STATUS_HELP = {
@@ -22,7 +23,15 @@ const LEVEL_HELP = {
 const QUESTIONS = [
   [
     'How do I add someone to my project?',
-    'They create an account first. Then open Members in your project and add their email.',
+    'They create an account first. Then open Members in your project and add their email. If the project belongs to an organisation, they have to join the organisation first.',
+  ],
+  [
+    'How do I bring my company into DeccanDesk?',
+    'Open Organisations and create one. Then create an invite link for each person under Invites and send it to them. When you create a project, choose the organisation it belongs to.',
+  ],
+  [
+    'What happens when someone leaves the company?',
+    'An owner or admin removes them on the People page of the organisation. They lose access to all of its projects at once, and their open issues are unassigned.',
   ],
   [
     'What is the difference between severity and priority?',
@@ -84,8 +93,17 @@ export function HelpPage() {
           ])}
         />
       </Section>
-      <Section title="What each role can do">
+      <Section title="What each project role can do">
         <Terms items={Object.entries(ROLES).map(([role, name]) => [role, name, ROLE_HELP[role]])} />
+      </Section>
+      <Section title="What each organisation role can do">
+        <Terms
+          items={Object.entries(ORGANISATION_ROLES).map(([role, name]) => [
+            role,
+            name,
+            ORGANISATION_ROLE_HELP[role],
+          ])}
+        />
       </Section>
       <Section title="Choosing a severity">
         <Terms items={Object.entries(LEVELS).map(([key, name]) => [key, name, LEVEL_HELP[key]])} />

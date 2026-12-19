@@ -15,7 +15,10 @@ const projectSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 3, maxlength: 100 },
     description: { type: String, trim: true, default: '', maxlength: 1000 },
-    owner: { type: ObjectId, ref: 'User', required: true, immutable: true },
+    // Changes only when the owner leaves the organisation.
+    owner: { type: ObjectId, ref: 'User', required: true },
+    // Empty for a project that belongs to a person and not to an organisation.
+    organisation: { type: ObjectId, ref: 'Organisation', default: null, immutable: true },
     members: [{ type: ObjectId, ref: 'User' }],
     admins: [{ type: ObjectId, ref: 'User' }],
     viewers: [{ type: ObjectId, ref: 'User' }],
@@ -26,5 +29,6 @@ const projectSchema = new mongoose.Schema(
 );
 
 projectSchema.index({ members: 1, createdAt: -1 });
+projectSchema.index({ organisation: 1, createdAt: -1 });
 
 export const Project = mongoose.model('Project', projectSchema);

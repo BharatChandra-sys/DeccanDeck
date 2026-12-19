@@ -2,6 +2,17 @@
 
 Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
 
+## 1.3.0 (19 December 2026)
+
+### Added
+- Organisations, with the roles owner, admin, employee and guest, and an optional job title for each person
+- Invite links that work once and end after 7 days
+- Projects that belong to an organisation. Its owner and admins can manage all of them
+- Removing a person from an organisation, or leaving it, ends access to all of its projects
+- A history of changes to the people in an organisation
+
+Existing projects stay as they are and belong to no organisation.
+
 ## 1.2.0 (19 December 2026)
 
 ### Added

@@ -6,7 +6,8 @@ import { containsText } from '../utils/containsText.js';
 import { paginationResult } from '../utils/pagination.js';
 import { recordActivity } from './activityService.js';
 import { assertTransitionAllowed, isReopening } from './issueWorkflow.js';
-import { hasRole } from './permissions.js';
+import { givenRole } from './permissions.js';
+import { findProjectFor } from './projectAccess.js';
 
 const PEOPLE = [
   { path: 'reporter', select: 'name' },
@@ -100,7 +101,7 @@ async function changeIssue(context, version, applyChange, { isRestoring = false 
 
 export async function getIssueForMember(issueId, userId) {
   const issue = await Issue.findById(issueId);
-  const project = issue && (await Project.findOne({ _id: issue.project, members: userId }));
+  const project = issue && (await findProjectFor(issue.project, userId));
   if (!project) throw issueNotFound();
   return { issue, project };
 }
@@ -242,7 +243,7 @@ export function archiveIssue(context, { version }) {
 export function restoreIssue(context, { version }) {
   const { project } = context;
   const canWork = (userId) =>
-    project.members.some((id) => id.equals(userId)) && hasRole(project, userId, 'member');
+    project.members.some((id) => id.equals(userId)) && givenRole(project, userId) !== 'viewer';
   const restore = (issue) => {
     const entries = [{ action: 'ISSUE_RESTORED' }];
     issue.archivedAt = null;

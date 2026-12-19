@@ -6,7 +6,11 @@ import { objectIdSchema, paginationFields } from './commonValidators.js';
 const name = z.string().trim().min(3).max(100);
 const description = z.string().trim().max(1000);
 
-export const createProjectSchema = z.strictObject({ name, description: description.default('') });
+export const createProjectSchema = z.strictObject({
+  name,
+  description: description.default(''),
+  organisation: objectIdSchema.optional(),
+});
 
 export const updateProjectSchema = z
   .strictObject({ name: name.optional(), description: description.optional() })

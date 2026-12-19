@@ -18,6 +18,7 @@ import { githubAccountRoutes } from './routes/githubAccountRoutes.js';
 import { healthRoutes } from './routes/healthRoutes.js';
 import { issueRoutes } from './routes/issueRoutes.js';
 import { meRoutes } from './routes/meRoutes.js';
+import { inviteRoutes, organisationRoutes } from './routes/organisationRoutes.js';
 import { projectRoutes } from './routes/projectRoutes.js';
 
 export const app = express();
@@ -40,6 +41,8 @@ app.use('/api/projects', projectRoutes);
 app.use('/api/issues', issueRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/organisations', organisationRoutes);
+app.use('/api/invites', inviteRoutes);
 
 const clientFiles = fileURLToPath(new URL('../../client/dist', import.meta.url));
 if (env.NODE_ENV === 'production' && existsSync(clientFiles)) app.use(serveClient(clientFiles));

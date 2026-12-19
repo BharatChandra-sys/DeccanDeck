@@ -87,6 +87,9 @@ export function Sidebar({ me, onSignOut, isSigningOut }) {
           <Item to="/projects" end icon="projects">
             Projects
           </Item>
+          <Item to="/organisations" icon="members">
+            Organisations
+          </Item>
         </div>
         {projectId && (
           <div className="space-y-0.5">

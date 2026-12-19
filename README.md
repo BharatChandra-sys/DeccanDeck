@@ -45,7 +45,7 @@ Jira is built for organisations of every size. A company with ten or twenty peop
 |---|---|
 | A cost that doesn't grow with the team | The code is free to use under the MIT licence. There is no charge per person, only the cost of hosting |
 | Room for all its records | DeccanDesk sets no limit on people, projects or issues. How much it can hold depends on the size of your database |
-| To start on the first day | One fixed workflow and four roles. Nothing has to be configured |
+| To start on the first day | One fixed workflow and ready-made roles. Create the organisation, send the invite links and start |
 | Control over its own data | It can run completely on your own server and database, and makes backups you can restore |
 | Records that can be trusted | Every change is kept with the person and the time. Edited comments keep their earlier versions |
 | To keep using GitHub | Issues are imported from your repositories and kept up to date |
@@ -69,6 +69,14 @@ Jira is built for organisations of every size. A company with ten or twenty peop
 - Search a public repository and import the issues you choose.
 - Imported issues are checked for changes about every 10 minutes while someone has the project open. Nothing is ever sent back to GitHub.
 - Sign in with GitHub and import from private repositories. This part is optional and needs a GitHub App.
+
+**Organisations**
+
+- One place for a company's people and projects.
+- Invite links that work once. The person registers with the link and is in the company.
+- The company role (owner, admin, employee or guest) decides who manages people. The project role decides what someone can do in each project, so one employee can lead one project and only view another.
+- Removing someone ends their access to every project of the company in one step, and unassigns their open issues.
+- A history of who joined, left, was invited or got another role.
 
 **Working as a team**
 
@@ -230,7 +238,7 @@ cd server
 npm test
 ```
 
-There are 183 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't.
+There are 201 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't.
 
 ## AI development experience
 
@@ -247,20 +255,14 @@ Two AI tools were used. **Claude Code** wrote most of the code, the tests and th
 ## Known limitations
 
 - There is no password reset, and no emails are sent.
-- Email addresses are not verified. Before you add someone to a project, check with them that the account is really theirs.
-- A project can't be handed over to a new owner.
+- Email addresses are not verified. Before you add someone to a personal project by email, check with them that the account is really theirs. Invite links to an organisation avoid this, as long as you send each link directly to the person.
+- A project can't be handed over to a new owner, except when its owner leaves the organisation. The organisation's owner then takes it over.
+- A project created without an organisation can't be moved into one later.
+- Search, My issues and notifications only cover projects you are a member of, also for owners and admins of an organisation.
 - If a request to create an issue or a comment is sent twice, for example after a lost connection, it is saved twice.
 - GitHub sign-in and private imports have been tested against a simulated GitHub, not yet with a real account.
 - The live demo does not make automatic backups, because the free server does not keep files.
 - The frontend has no automated tests.
-
-## Planned next
-
-**Organisations.** Today the owner of a project adds people to it one by one. A company needs one place for all its people and projects:
-
-- **Two levels of access.** The company role (owner, admin, employee or guest) decides who manages people. The project role decides what someone can do in each project, so one employee can lead one project and only view another.
-- **Invite links.** An admin sends a link that works once. The person registers with it and is in the company.
-- **One step to leave.** Removing someone from the company ends their access to every project in it.
 
 ## License
 

@@ -55,7 +55,11 @@ When something behaves wrongly, the service is usually the place to look first.
 | Collection | What it holds |
 |---|---|
 | `User` | Name, email (unique), password hash, session version, connected GitHub account |
-| `Project` | Name, description, owner, members, admins, viewers, labels, archived date |
+| `Organisation` | Name |
+| `Membership` | Which person is in which organisation, their role and job title |
+| `Invite` | Organisation, role, hash of the link, when it ends |
+| `OrganisationLog` | Who joined, left, was invited or got another role, and who did it |
+| `Project` | Name, description, organisation (if it has one), owner, members, admins, viewers, labels, archived date |
 | `Issue` | Title, description, project, reporter, assignee, severity, priority, status, labels, due date, version, where it came from on GitHub |
 | `Comment` | Issue, author, text, when it was edited, up to 50 earlier versions |
 | `ActivityLog` | Project, issue, who did it, what changed, request ID |
@@ -65,6 +69,10 @@ When something behaves wrongly, the service is usually the place to look first.
 ## Decisions worth explaining
 
 **Roles belong to a project.** There is no administrator for the whole site, because one stolen password would then open every team's projects. The project stores its owner, its admins and its viewers. Anyone else in `members` is an ordinary member.
+
+**Organisations sit above projects.** The organisation role decides who manages people, and the project role decides what someone does in one project. The owner and admins of an organisation are checked on every request and not copied into each project, so taking the role away works at once.
+
+**A project doesn't need an organisation.** Someone working alone, or with one or two friends, can still start with a project and nothing else.
 
 **Two people saving at once.** Each issue and project has a version number. If it changed after you loaded it, your save fails with a 409 instead of wiping out the other person's change.
 

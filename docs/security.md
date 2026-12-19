@@ -27,7 +27,7 @@ A different website could try to send a request using your cookie. Two things st
 - Before someone searches or imports from a private repository, the server asks GitHub whether they still have access.
 - After an import, everyone in the project can read those issues, even without access on GitHub.
 
-## Who can do what
+## Who can do what in a project
 
 | Action | Owner | Admin | Member | Viewer |
 |---|---|---|---|---|
@@ -46,6 +46,29 @@ A different website could try to send a request using your cookie. Two things st
 Someone whose role is too low gets a 403. Someone outside the project gets a 404, because a 403 would confirm that the project exists.
 
 The website hides buttons you can't use, but the server makes the decision.
+
+## Who can do what in an organisation
+
+| Action | Owner | Admin | Employee | Guest |
+|---|---|---|---|---|
+| See the projects they were added to | Yes | Yes | Yes | Yes |
+| Create projects, see the list of people | Yes | Yes | Yes | No |
+| Open and manage every project, as if they own it | Yes | Yes | No | No |
+| Invite, change or remove employees and guests | Yes | Yes | No | No |
+| Rename the organisation, read its history | Yes | Yes | No | No |
+| Choose or remove admins, hand over the organisation | Yes | No | No | No |
+
+- Someone outside the organisation gets a 404, the same as for a project.
+- A project of an organisation only accepts people who are in that organisation.
+- Removing a person happens in one transaction: either they lose every project, or nothing changes. Invite links they created stop working too.
+- A job title is only a description. It gives no permissions.
+
+## Invite links
+
+- A link holds 32 random bytes. The database only keeps a SHA-256 hash, so a copy of the database doesn't contain working links.
+- It works for one person, for 7 days, and can be cancelled before that.
+- The secret part is after the `#` in the address. Browsers don't send that part to a server, so it doesn't end up in server logs.
+- Whoever has the link can use it, so send it directly to the person.
 
 ## Request limits
 
@@ -77,6 +100,6 @@ Without a login, the first two limits are counted per network address.
 - Someone using many network addresses can get around the login limit.
 - The counters are kept in memory. They reset when the server restarts.
 - There is no password reset.
-- Emails are not verified. Someone could register with another person's address, and would get into a project if its owner adds that address. Check with the person before you add them.
+- Emails are not verified. Someone could register with another person's address, and would get into a personal project if its owner adds that address. Check with the person before you add them, or use an organisation and its invite links.
 - Backup files are not encrypted. They contain names, emails and password hashes, so keep them private.
 - If the server runs behind a proxy, `TRUST_PROXY_HOPS` has to be set correctly. Otherwise all users share one login limit.

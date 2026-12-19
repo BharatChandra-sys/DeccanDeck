@@ -25,6 +25,14 @@ import { HomePage } from './features/my/HomePage.jsx';
 import { MyIssuesPage } from './features/my/MyIssuesPage.jsx';
 import { NotificationsPage } from './features/my/NotificationsPage.jsx';
 import { SearchPage } from './features/my/SearchPage.jsx';
+import { InvitesPage } from './features/organisations/InvitesPage.jsx';
+import { JoinPage } from './features/organisations/JoinPage.jsx';
+import { OrganisationHistoryPage } from './features/organisations/OrganisationHistoryPage.jsx';
+import { OrganisationLayout } from './features/organisations/OrganisationLayout.jsx';
+import { OrganisationProjectsPage } from './features/organisations/OrganisationProjectsPage.jsx';
+import { OrganisationSettingsPage } from './features/organisations/OrganisationSettingsPage.jsx';
+import { OrganisationsPage } from './features/organisations/OrganisationsPage.jsx';
+import { PeoplePage } from './features/organisations/PeoplePage.jsx';
 import { ActivityPage } from './features/projects/ActivityPage.jsx';
 import { MembersPage } from './features/projects/MembersPage.jsx';
 import { NewProjectPage } from './features/projects/NewProjectPage.jsx';
@@ -59,6 +67,7 @@ export function App() {
       <Routes>
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
+        <Route path="/join" element={<JoinPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<HomePage />} />
           <Route path="/my-issues" element={<MyIssuesPage />} />
@@ -70,6 +79,14 @@ export function App() {
             <Route path="password" element={<PasswordPage />} />
             <Route path="github" element={<GithubAccountPage />} />
             <Route path="appearance" element={<AppearancePage />} />
+          </Route>
+          <Route path="/organisations" element={<OrganisationsPage />} />
+          <Route path="/organisations/:organisationId" element={<OrganisationLayout />}>
+            <Route index element={<OrganisationProjectsPage />} />
+            <Route path="people" element={<PeoplePage />} />
+            <Route path="invites" element={<InvitesPage />} />
+            <Route path="history" element={<OrganisationHistoryPage />} />
+            <Route path="settings" element={<OrganisationSettingsPage />} />
           </Route>
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/new" element={<NewProjectPage />} />

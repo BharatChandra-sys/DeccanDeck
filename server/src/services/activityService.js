@@ -27,6 +27,7 @@ const PEOPLE_IN = {
   MEMBER_ADDED: ['member'],
   MEMBER_REMOVED: ['member'],
   MEMBER_LEFT: ['member'],
+  PROJECT_OWNER_CHANGED: ['to'],
   MEMBER_ROLE_CHANGED: ['member'],
 };
 

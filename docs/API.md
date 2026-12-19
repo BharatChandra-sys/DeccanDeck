@@ -66,13 +66,39 @@ These collect things from every project you are in.
 | `GET /api/me/notifications` | `unread=true`, `page`, `limit` |
 | `POST /api/me/notifications/read` | Body: `id` to mark one as read, or nothing to mark them all |
 
+## Organisations
+
+All of these need a login, except reading an invite. "Admin" means the owner can do it too.
+
+| Request | Who | Body |
+|---|---|---|
+| `GET /api/organisations` | Anyone | Only lists the ones you are in |
+| `POST /api/organisations` | Anyone | `name` |
+| `GET /api/organisations/:organisationId` | Everyone in it | The list of people is empty for guests |
+| `PATCH /api/organisations/:organisationId` | Admin | `name` |
+| `GET /api/organisations/:organisationId/projects` | Everyone in it | Admins get all projects, others only their own |
+| `POST /api/organisations/:organisationId/leave` | Everyone but the owner | |
+| `GET /api/organisations/:organisationId/history` | Admin | |
+| `PATCH /api/organisations/:organisationId/people/:userId` | Admin | `role`, `title`, or both |
+| `DELETE /api/organisations/:organisationId/people/:userId` | Admin | |
+| `GET /api/organisations/:organisationId/invites` | Admin | |
+| `POST /api/organisations/:organisationId/invites` | Admin | `role` and `title`, both optional |
+| `DELETE /api/organisations/:organisationId/invites/:inviteId` | Admin | |
+| `POST /api/invites/read` | Anyone, without a login | `token` |
+| `POST /api/invites/accept` | Anyone | `token` |
+
+- `role` is `admin`, `employee` or `guest`. Only the owner can give or take away `admin`.
+- When the owner sets someone's role to `owner`, they become an admin themselves.
+- Creating an invite returns its `token` once. The link to send is `/join#` followed by the token.
+- The project list accepts `page`, `limit` and `archived=true`. The history accepts `page` and `limit`.
+
 ## Projects
 
 All of these need a login. "Admin" means the owner can do it too.
 
 | Request | Who | Body |
 |---|---|---|
-| `POST /api/projects` | Anyone | `name`, `description` (optional) |
+| `POST /api/projects` | Anyone | `name`, `description` (optional), `organisation` (optional, an organisation ID. Not for guests) |
 | `GET /api/projects` | Anyone | Only lists your own projects |
 | `GET /api/projects/:projectId` | Members | |
 | `PATCH /api/projects/:projectId` | Admin | `name`, `description`, or both |
@@ -110,6 +136,7 @@ POST /api/projects
       "name": "E-Commerce Platform",
       "description": "Web shop",
       "role": "owner",
+      "organisationId": null,
       "memberCount": 1,
       "archivedAt": null,
       "createdAt": "2026-12-17T16:30:00.000Z",
@@ -183,7 +210,7 @@ The issue list accepts `search`, `state` (`open`, or `finished` for resolved and
 | 401 | Not logged in, or wrong email or password |
 | 403 | Your role doesn't allow it, or the `X-Requested-With` header is missing |
 | 404 | Doesn't exist, or you aren't a member |
-| 409 | Email taken, already a member, project archived, or someone else saved first |
+| 409 | Email taken, already a member, not in the project's organisation, project archived, or someone else saved first |
 | 413 | Body too large |
 | 429 | Too many requests. The limits are listed in [Security](security.md) |
 | 502 | GitHub could not be reached |

@@ -12,6 +12,7 @@ import {
   Tag,
 } from '../../components/ui.jsx';
 import { api } from '../../services/api.js';
+import { useOrganisation } from '../organisations/organisationQueries.js';
 import { useProjectAction } from './projectQueries.js';
 import { canActAs, ROLE_HELP, ROLES } from './roles.js';
 
@@ -21,6 +22,44 @@ const roleOptions = (roles) =>
       {ROLES[role]}
     </option>
   ));
+
+function PersonField({ project, error }) {
+  const organisation = useOrganisation(project.organisationId);
+  const isMember = new Set(project.members.map(({ id }) => id));
+  const people = (organisation.data?.people ?? []).filter(({ id }) => !isMember.has(id));
+  if (people.length > 0) {
+    return (
+      <Field
+        label="Person"
+        name="email"
+        as="select"
+        required
+        hint="Someone missing? Invite them to the organisation first."
+        error={error}
+      >
+        {people.map(({ id, name, title, email }) => (
+          <option key={id} value={email}>
+            {title ? `${name}, ${title}` : name}
+          </option>
+        ))}
+      </Field>
+    );
+  }
+  return (
+    <Field
+      label="Email"
+      name="email"
+      type="email"
+      required
+      hint={
+        project.organisationId
+          ? 'They have to be in the organisation first.'
+          : 'They need a DeccanDesk account first.'
+      }
+      error={error}
+    />
+  );
+}
 
 function AddMember({ project, choices }) {
   const addMember = useProjectAction(
@@ -37,14 +76,7 @@ function AddMember({ project, choices }) {
     <section className={`${cardClass} p-5 sm:p-6`}>
       <h3 className="text-card">Add someone</h3>
       <form onSubmit={add} className="mt-4 space-y-5">
-        <Field
-          label="Email"
-          name="email"
-          type="email"
-          required
-          hint="They need a DeccanDesk account first."
-          error={fieldError(addMember.error, 'email')}
-        />
+        <PersonField project={project} error={fieldError(addMember.error, 'email')} />
         <Field label="Role" name="role" as="select" defaultValue="member">
           {roleOptions(choices)}
         </Field>

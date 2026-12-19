@@ -59,6 +59,7 @@ const DESCRIBE = {
   MEMBER_ADDED: ({ member, role }) => `added ${person(member)} as ${ROLES[role].toLowerCase()}`,
   MEMBER_REMOVED: ({ member }) => `removed ${person(member)} from the project`,
   MEMBER_LEFT: () => 'left the project',
+  PROJECT_OWNER_CHANGED: ({ to }) => `made ${person(to)} the project owner`,
   MEMBER_ROLE_CHANGED: ({ member, from, to }) =>
     `changed ${person(member)} from ${ROLES[from].toLowerCase()} to ${ROLES[to].toLowerCase()}`,
 };

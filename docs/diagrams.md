@@ -11,7 +11,7 @@ These diagrams show how DeccanDesk is used, what it stores and how its parts wor
 
 ## 1. Use cases
 
-What each role can do in a project. A role can also do everything the roles above it can.
+What each role can do in a project. The owner and admins of an organisation can do everything in its projects. A role can also do everything the roles above it can.
 
 ```mermaid
 %%{init: {"theme": "neutral"}}%%
@@ -46,7 +46,7 @@ flowchart LR
     owner --- project
 ```
 
-The exact rules for every action are in [Security](security.md#who-can-do-what).
+The exact rules for every action are in [Security](security.md#who-can-do-what-in-a-project).
 
 ## 2. Issue states
 
@@ -91,6 +91,25 @@ classDiagram
         Label[] labels
         Date archivedAt
     }
+    class Organisation {
+        String name
+    }
+    class Membership {
+        String role
+        String title
+    }
+    class Invite {
+        String role
+        String title
+        String tokenHash
+        Date expiresAt
+    }
+    class OrganisationLog {
+        String action
+        Object changes
+        String requestId
+        Date createdAt
+    }
     class Issue {
         String title
         String description
@@ -126,6 +145,11 @@ classDiagram
         Date syncedAt
     }
 
+    Organisation "1" *-- "*" Membership
+    User "1" --> "*" Membership : has
+    Organisation "1" *-- "*" Invite
+    Organisation "1" *-- "*" OrganisationLog
+    Organisation "0..1" --> "*" Project
     User "1" --> "*" Project : owns
     User "*" -- "*" Project : is a member of
     Project "1" *-- "*" Issue

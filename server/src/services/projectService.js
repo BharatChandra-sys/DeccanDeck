@@ -6,7 +6,8 @@ import { AppError } from '../utils/AppError.js';
 import { paginationResult } from '../utils/pagination.js';
 import { recordActivity } from './activityService.js';
 import { unassignOpenIssues } from './issueService.js';
-import { assertCanManage, roleOf } from './permissions.js';
+import { assertCanManage, givenRole, roleOf } from './permissions.js';
+import { assertInOrganisation, findProjectFor, reserveMembership } from './projectAccess.js';
 
 function toSummary(project, userId) {
   return {
@@ -14,6 +15,7 @@ function toSummary(project, userId) {
     name: project.name,
     description: project.description,
     role: roleOf(project, userId),
+    organisationId: project.organisation ? String(project.organisation) : null,
     memberCount: project.members.length,
     archivedAt: project.archivedAt,
     createdAt: project.createdAt,
@@ -23,7 +25,7 @@ function toSummary(project, userId) {
 
 // Non-members get the same 404 as a missing project, so its existence stays private.
 export async function getProjectForMember(projectId, userId) {
-  const project = await Project.findOne({ _id: projectId, members: userId });
+  const project = await findProjectFor(projectId, userId);
   if (!project) throw new AppError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
   return project;
 }
@@ -37,9 +39,22 @@ export async function saveProject(context, action, changes, alsoDo) {
   });
 }
 
-export async function createProject({ userId, requestId }, { name, description }) {
-  const project = new Project({ name, description, owner: userId, members: [userId] });
-  await saveProject({ project, userId, requestId }, 'PROJECT_CREATED');
+async function assertCanCreateIn(organisation, userId, session) {
+  const roles = ['owner', 'admin', 'employee'];
+  if (organisation && !(await reserveMembership(organisation, userId, session, roles))) {
+    throw new AppError(
+      403,
+      'ORGANISATION_ROLE_REQUIRED',
+      'You cannot create projects in this organisation.',
+    );
+  }
+}
+
+export async function createProject({ userId, requestId }, input) {
+  const project = new Project({ ...input, owner: userId, members: [userId] });
+  await saveProject({ project, userId, requestId }, 'PROJECT_CREATED', null, (session) =>
+    assertCanCreateIn(project.organisation, userId, session),
+  );
   return toSummary(project, userId);
 }
 
@@ -57,8 +72,8 @@ async function countOpenIssues(projects) {
   return new Map(counts.map(({ _id, count }) => [String(_id), count]));
 }
 
-export async function listProjects(userId, { page, limit, archived }) {
-  const filter = { members: userId, archivedAt: archived ? { $ne: null } : null };
+export async function listProjects(userId, { page, limit, archived }, scope = { members: userId }) {
+  const filter = { ...scope, archivedAt: archived ? { $ne: null } : null };
   const [projects, total] = await Promise.all([
     Project.find(filter)
       .sort({ createdAt: -1, _id: -1 })
@@ -66,6 +81,8 @@ export async function listProjects(userId, { page, limit, archived }) {
       .limit(limit),
     Project.countDocuments(filter),
   ]);
+  // Only organisation managers may list projects they are not a member of.
+  if (!scope.members) for (const project of projects) project.$locals.manager = String(userId);
   const openIssues = await countOpenIssues(projects);
   return {
     projects: projects.map((project) => ({
@@ -82,7 +99,7 @@ export async function getProjectDetails(project, userId) {
     id: user.id,
     name: user.name,
     email: user.email,
-    role: roleOf(project, user.id),
+    role: givenRole(project, user.id),
   }));
   const labels = project.labels
     .map(({ id, name, color }) => ({ id, name, color }))
@@ -126,7 +143,7 @@ function setRole(project, memberId, role) {
 function findMember(project, memberId) {
   const member = project.members.find((id) => id.equals(memberId));
   if (!member) throw new AppError(404, 'MEMBER_NOT_FOUND', 'This user is not a project member.');
-  return { member, role: roleOf(project, memberId) };
+  return { member, role: givenRole(project, memberId) };
 }
 
 export async function addMember(context, { email, role }) {
@@ -141,7 +158,9 @@ export async function addMember(context, { email, role }) {
   }
   project.members.push(user.id);
   setRole(project, user.id, role);
-  await saveProject(context, 'MEMBER_ADDED', { member: user._id, role });
+  await saveProject(context, 'MEMBER_ADDED', { member: user._id, role }, (session) =>
+    assertInOrganisation(project.organisation, user._id, session),
+  );
   return getProjectDetails(project, userId);
 }
 

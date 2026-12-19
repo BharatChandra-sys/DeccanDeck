@@ -5,9 +5,9 @@ cd server
 npm test
 ```
 
-There are **183 tests** in 13 files.
+There are **201 tests** in 14 files.
 
-The last full run was on 19 December 2026, and all 183 passed.
+The last full run was on 19 December 2026, and all 201 passed.
 
 Each test file starts its own database. On a computer with little free memory, run `npx vitest run --maxWorkers=2` so that they don't all start at once.
 
@@ -45,6 +45,13 @@ GitHub is simulated in the tests, so they don't need an internet connection to G
 - Only the owner can choose or remove admins
 - A role change takes effect at once
 - An issue can't be assigned to a viewer, even if their role changes at the same moment
+
+**Organisations** (`organisations.test.js`, 18 tests)
+- An invite link lets in one person only, even if two use it at the same moment
+- Expired and cancelled links are refused, and the link is never stored
+- Outsiders get a 404 for the organisation and its projects, also if they know the address
+- Only the owner can choose admins, and there is always exactly one owner
+- A removed person loses every project at once. If any part fails, nothing changes
 
 **Issues** (`issues.test.js`, 32 tests)
 - Every status change that isn't allowed is refused
@@ -88,6 +95,8 @@ It has no automated tests in this repository. On 17 December 2026, version 1.0.0
 On 19 December 2026, all 25 pages of version 1.1.0 were opened in Chrome at 1280 and 360 pixels wide, in light and dark mode. Creating projects, labels, members, issues and comments, archiving and restoring, notifications, search and the account pages were tried as well. The colours were changed after that, and only the main pages were looked at again.
 
 The live site was then checked on the same day: registering, creating a project, reporting an issue, moving it, commenting, reports, search and logging out all worked, and skipping a step was refused.
+
+Organisations (version 1.3.0) were tried in Chrome on the same day with two people on a temporary database. One created an organisation and an invite link. The other registered through the link and created a project. The owner managed it, then removed them, and after that they could no longer open the project. The people, invites and settings pages were also opened at phone width.
 
 ## Bugs found by testing
 
