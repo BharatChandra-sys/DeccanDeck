@@ -2,6 +2,13 @@
 
 Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
 
+## 1.6.0 (19 December 2026)
+
+### Added
+- A menu and a full footer on the public pages
+- An example on the start page that follows one issue from report to checked fix
+- A section on who DeccanDeck is for
+
 ## 1.5.0 (19 December 2026)
 
 ### Added
