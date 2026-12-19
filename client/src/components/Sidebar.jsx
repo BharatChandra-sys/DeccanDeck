@@ -18,10 +18,10 @@ export const projectLinks = (projectId) =>
     ['', 'Overview', 'overview', true],
     ['/issues', 'Issues', 'issues'],
     ['/board', 'Board', 'board'],
+    ['/github', 'GitHub', 'download'],
     ['/calendar', 'Calendar', 'calendar'],
     ['/reports', 'Reports', 'reports'],
     ['/activity', 'Activity', 'clock'],
-    ['/github', 'GitHub', 'download'],
     ['/members', 'Members', 'members'],
     ['/settings', 'Settings', 'settings'],
   ].map(([path, label, icon, end]) => ({ to: `/projects/${projectId}${path}`, label, icon, end }));

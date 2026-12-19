@@ -102,12 +102,22 @@ export function DashboardPage() {
           </dl>
           {total === 0 ? (
             <EmptyState title="Nothing has been reported yet">
-              <p>Once issues come in, this page shows how many are open, critical or yours.</p>
-              {canActAs(project, 'member') && (
-                <Link to={`${issuesPath}/new`} className={buttonClass('secondary')}>
-                  Report the first issue
-                </Link>
-              )}
+              <p>
+                Bring in the open issues from a GitHub repository, or report one yourself. Imported
+                issues keep up with changes on GitHub.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {canActAs(project, 'admin') && (
+                  <Link to={`/projects/${project.id}/github`} className={buttonClass()}>
+                    Import from GitHub
+                  </Link>
+                )}
+                {canActAs(project, 'member') && (
+                  <Link to={`${issuesPath}/new`} className={buttonClass('secondary')}>
+                    Report the first issue
+                  </Link>
+                )}
+              </div>
             </EmptyState>
           ) : (
             <>
