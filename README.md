@@ -1,49 +1,73 @@
 # DeccanDesk
 
-DeccanDesk is an issue tracker for small software teams, built with MongoDB, Express, React and Node.js.
+**DeccanDesk helps small software teams take a bug from the first report to a checked fix.** It brings together bugs the team reports and issues from its GitHub repositories, gives each one an owner, and makes sure no step is skipped on the way to closing it.
+
+Built with MongoDB, Express, React and Node.js.
 
 **Live demo:** https://deccan-deck.vercel.app
 
-The server is on a free plan and sleeps after about 15 minutes without visits, so the first request can take up to a minute. You can register with any name and email.
+Register with any name and email. The server is on a free plan and sleeps after about 15 minutes without visits, so the first request can take up to a minute.
+
+![Project overview](screenshots/dashboard.png)
 
 ## The problem
 
-When a bug is reported over chat, the team soon loses track of it. Nobody is sure who is fixing it, what was already tried, or whether the fix was ever checked.
+In a small team, bugs arrive in chats, calls and GitHub. A few days later, nobody is sure who is fixing which one, what was already tried, or whether the fix was ever checked. Some bugs are marked as done without anyone having worked on them.
 
-DeccanDesk keeps the bug, the person responsible and the full history in one place. An issue has to go through fixed steps, so it can't be marked as finished before someone has worked on it and checked the fix.
+## How DeccanDesk solves it
 
-![Project overview with issue counts by status and severity](screenshots/dashboard.png)
+1. **Collect.** Report a bug in the app, or import issues from a GitHub repository.
+2. **Decide.** Set how serious it is, how urgent it is, who fixes it and by when.
+3. **Fix.** The issue moves through Reported, Triaged, In progress, Resolved and Closed. The server refuses to skip a step, and reopening needs a reason.
+4. **Look back.** Every change is recorded with the person and the time, so the team can see what happened and who did it.
+
+## Who it is for
+
+- **Team leads**, who need to see what is open, critical, overdue or waiting for someone.
+- **Developers**, who want one list of their own work from every project.
+- **Testers and support staff**, who report a problem and want to know when it is fixed.
+- **Clients or managers**, who can follow the progress as viewers without changing anything.
 
 ## Features
 
-**Working on issues**
+**Reporting and fixing**
 
-- Report a bug with a severity, priority, assignee, due date and labels.
-- Every issue moves through Reported, Triaged, In progress, Resolved and Closed. Steps can't be skipped, and reopening needs a reason.
-- Search, filter, sort and page through the list, or drag issues on the board.
-- Discuss an issue in comments. You can edit your own comments.
-- Every change to an issue is recorded with who made it and when.
-- If two people edit the same issue, the second one is told about it instead of overwriting the first.
+- Severity, priority, assignee, due date and labels on every issue.
+- A list with search, filters and sorting, and a board where issues can be dragged to their next step.
+- Comments on each issue. You can edit and delete your own.
+- If two people change the same issue at once, the second one is told instead of overwriting the first.
 
-**Working with a team**
+**Working with GitHub**
 
-- Four roles in each project: Owner, Admin, Member and Viewer.
-- An activity page that shows who did what in a project.
-- Notifications when an issue is assigned to you, changes status or gets a comment.
-
-**Seeing what needs doing**
-
-- A home page with your open, overdue and upcoming work from every project.
-- For each project: an overview, a calendar of due dates, and a report for the last eight weeks.
-- Search across all your projects.
-
-**Bringing in GitHub issues**
-
-- Search a public GitHub repository and import the issues you choose.
-- DeccanDesk checks GitHub for changes while someone has the project open. It never sends anything back to GitHub.
+- Search a public repository and import the issues you choose.
+- Imported issues are checked for changes about every 10 minutes while someone has the project open. Nothing is ever sent back to GitHub.
 - Sign in with GitHub and import from private repositories. This part is optional and needs a GitHub App.
 
+**Working as a team**
+
+- Four roles in each project: Owner, Admin, Member and Viewer. The server checks the role on every request.
+- Notifications when an issue is assigned to you, changes status or gets a comment.
+- An activity page that shows who did what.
+
+**Planning**
+
+- A home page with your open, overdue and upcoming work from every project.
+- A calendar of due dates, and a report for the last eight weeks.
+- Search across all your projects.
+
+**Keeping data safe**
+
+- A change and its history are saved together, or not at all.
+- Automatic and manual database backups that can be checked and restored.
+- Log files without passwords or cookies, and an error number on screen that can be found in them.
+
+## Screenshots
+
+Issues, with search and filters:
+
 ![List of issues with filters](screenshots/issues.png)
+
+The board, with one column per step:
 
 ![Board with one column per status](screenshots/board.png)
 
@@ -181,6 +205,7 @@ Two AI tools were used. **Claude Code** wrote most of the code, the tests and th
 - A project can't be handed over to a new owner.
 - If a request to create an issue or a comment is sent twice, for example after a lost connection, it is saved twice.
 - GitHub sign-in and private imports have been tested against a simulated GitHub, not yet with a real account.
+- The live demo does not make automatic backups, because the free server does not keep files.
 - The frontend has no automated tests.
 
 ## More documents
