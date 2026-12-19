@@ -264,6 +264,18 @@ Two AI tools were used. **Claude Code** wrote most of the code, the tests and th
 - The live demo does not make automatic backups, because the free server does not keep files.
 - The frontend has no automated tests.
 
+## Stretch features
+
+These are not built yet. They are what I would add next, in this order:
+
+1. **Password reset by email.** A link that works once, sent through an email service such as Brevo. The same service could verify email addresses and send invite links.
+2. **Automated frontend tests.** Login, reporting an issue, what each role sees, and error messages.
+3. **Sending changes back to GitHub.** Closing an issue here could close it on GitHub, if the team turns this on.
+4. **Screenshots on issues.** Attaching a picture to a bug report, with limits on size and file type.
+5. **Live updates.** New comments and status changes appear without reloading the page.
+6. **Moving a project into an organisation.** For projects that were created before the organisation.
+7. **Safe repeated requests.** A request sent twice after a lost connection is saved only once.
+
 ## License
 
 DeccanDeck is released under the [MIT License](LICENSE). You can use, change and share it, also in a company, as long as you keep the licence text.
