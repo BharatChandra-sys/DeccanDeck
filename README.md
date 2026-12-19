@@ -6,6 +6,8 @@
 
 DeccanDesk takes a bug from the first report to a checked fix. It brings together problems the team reports and issues from its GitHub repositories, gives each one an owner, and keeps the full history.
 
+[Architecture](docs/architecture.md) | [Diagrams](docs/diagrams.md) | [API](docs/API.md) | [Security](docs/security.md) | [Putting it online](docs/deployment.md) | [Backup and restore](docs/backup-recovery.md) | [Testing](TESTING.md) | [How Code0 was used](AI_USAGE.md) | [Changelog](CHANGELOG.md)
+
 Built with MongoDB, Express, React and Node.js.
 
 **Live demo:** https://deccan-deck.vercel.app
@@ -242,7 +244,7 @@ Two AI tools were used. **Claude Code** wrote most of the code, the tests and th
 | Building comments | Wrote the model, validation, service, routes and 20 tests | The code was reviewed and all server tests were run | Feature kept, after replacing one workaround and removing a duplicate check |
 | Reviewing the server before release | Looked for missing limits, timeouts, checks and indexes | Every point was compared with the code | Added request limits, a time limit on database queries and an index. Several other points were wrong and were rejected |
 
-[How AI was used](AI_USAGE.md) has the details, including what Code0 got wrong.
+[How Code0 was used](AI_USAGE.md) has the details, including what Code0 got wrong.
 
 ## Known limitations
 
@@ -254,17 +256,13 @@ Two AI tools were used. **Claude Code** wrote most of the code, the tests and th
 - The live demo does not make automatic backups, because the free server does not keep files.
 - The frontend has no automated tests.
 
-## More documents
+## Planned next
 
-- [Architecture](docs/architecture.md)
-- [Diagrams](docs/diagrams.md)
-- [API](docs/API.md)
-- [Security](docs/security.md)
-- [Putting it online](docs/deployment.md)
-- [Backup and restore](docs/backup-recovery.md)
-- [Testing](TESTING.md)
-- [How AI was used](AI_USAGE.md)
-- [Changelog](CHANGELOG.md)
+**Organisations.** Today the owner of a project adds people to it one by one. A company needs one place for all its people and projects:
+
+- **Two levels of access.** The company role (owner, admin, employee or guest) decides who manages people. The project role decides what someone can do in each project, so one employee can lead one project and only view another.
+- **Invite links.** An admin sends a link that works once. The person registers with it and is in the company.
+- **One step to leave.** Removing someone from the company ends their access to every project in it.
 
 ## License
 

@@ -1,4 +1,4 @@
-# How AI was used
+# How Code0 was used
 
 Two AI tools were used on this project:
 
