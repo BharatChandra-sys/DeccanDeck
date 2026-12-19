@@ -43,7 +43,7 @@ export async function callback(req, res) {
     const user = await finish(flow, req.query);
     if (flow.userId) return goTo(`${CONNECT_PAGE}?result=connected`);
     setAuthCookie(res, user);
-    return goTo('/');
+    return goTo('/home');
   } catch (err) {
     const code = err instanceof AppError ? err.code : 'GITHUB_SIGN_IN_FAILED';
     logger.warn({ err, requestId: req.id, errorCode: code }, 'GitHub sign-in failed');

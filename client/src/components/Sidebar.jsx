@@ -26,9 +26,9 @@ export const projectLinks = (projectId) =>
     ['/settings', 'Settings', 'settings'],
   ].map(([path, label, icon, end]) => ({ to: `/projects/${projectId}${path}`, label, icon, end }));
 
-export function Brand() {
+export function Brand({ to = '/home' }) {
   return (
-    <Link to="/" className="inline-flex min-h-8 items-center gap-2.5 text-card">
+    <Link to={to} className="inline-flex min-h-8 items-center gap-2.5 text-card">
       <Logo />
       DeccanDeck
     </Link>
@@ -71,7 +71,7 @@ export function Sidebar({ me, onSignOut, isSigningOut }) {
       </div>
       <nav aria-label="Main" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-4 pb-4">
         <div className="space-y-0.5">
-          <Item to="/" end icon="home">
+          <Item to="/home" icon="home">
             Home
           </Item>
           <Item to="/my-issues" icon="person">

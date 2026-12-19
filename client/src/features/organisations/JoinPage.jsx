@@ -65,7 +65,7 @@ export function JoinPage() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-12 sm:px-6">
       <div className="mb-8">
-        <Brand />
+        <Brand to="/" />
       </div>
       <div className={`${cardClass} space-y-5 p-5 sm:p-6`}>
         {token ? (

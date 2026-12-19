@@ -22,7 +22,7 @@ const MODES = {
   },
 };
 
-const STEPS = {
+export const STEPS = {
   REPORTED: 'Someone finds a bug and writes it down.',
   TRIAGED: 'The team agrees it is real and how urgent it is.',
   IN_PROGRESS: 'One person owns the fix.',
@@ -78,7 +78,7 @@ export function AuthPage({ mode }) {
   const { data: me } = useMe();
   const signIn = useSignIn(mode);
 
-  if (me) return <Navigate to={location.state?.from ?? '/'} replace />;
+  if (me) return <Navigate to={location.state?.from ?? '/home'} replace />;
 
   const submit = (event) => {
     event.preventDefault();
@@ -90,7 +90,7 @@ export function AuthPage({ mode }) {
       <Intro />
       <main className="mx-auto flex w-full max-w-md flex-col justify-center px-4 py-12 sm:px-6">
         <div className="mb-10 flex items-center justify-between gap-4">
-          <Brand />
+          <Brand to="/" />
           <div className="w-32">
             <ThemeSwitch />
           </div>
@@ -137,6 +137,17 @@ export function AuthPage({ mode }) {
           </div>
         </form>
         <GithubSignIn />
+        <p className="mt-6 text-caption text-muted">
+          By creating an account, also with GitHub, you agree to the{' '}
+          <Link to="/terms" className="underline">
+            terms and conditions
+          </Link>
+          . The{' '}
+          <Link to="/privacy" className="underline">
+            privacy policy
+          </Link>{' '}
+          explains what is stored.
+        </p>
         <p className="mt-8 text-small text-muted">
           {other.text}{' '}
           <Link to={other.to} state={location.state}

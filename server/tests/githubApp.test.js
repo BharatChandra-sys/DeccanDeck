@@ -104,7 +104,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('signing in with GitHub', () => {
   it('creates an account, then finds it again by GitHub ID', async () => {
     const first = request.agent(app);
-    expect((await goThroughGithub(first)).pathname).toBe('/');
+    expect((await goThroughGithub(first)).pathname).toBe('/home');
     const me = await whoAmI(first);
     expect(me).toMatchObject({ email: 'asha@example.com', hasPassword: false, githubLogin: 'asha-dev' });
 

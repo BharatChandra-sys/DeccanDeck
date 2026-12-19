@@ -1,8 +1,10 @@
+import { Link } from 'react-router';
 import { cardClass } from '../../components/ui.jsx';
 import { useTitle } from '../../services/useTitle.js';
 import { useAbout } from '../auth/authQueries.js';
 import { LEVELS, StatusBadge, STATUSES } from '../issues/issueLabels.jsx';
 import { ORGANISATION_ROLE_HELP, ORGANISATION_ROLES } from '../organisations/organisationRoles.js';
+import { CONTACT_URL } from '../public/PublicLayout.jsx';
 import { ROLE_HELP, ROLES } from '../projects/roles.js';
 
 const STATUS_HELP = {
@@ -133,6 +135,17 @@ export function HelpPage() {
           ])}
         />
       </Section>
+      <p className="flex flex-wrap gap-x-5 gap-y-1 text-small text-muted">
+        <Link to="/privacy" className="underline">
+          Privacy policy
+        </Link>
+        <Link to="/terms" className="underline">
+          Terms and conditions
+        </Link>
+        <a href={CONTACT_URL} className="underline">
+          Contact
+        </a>
+      </p>
       {about.data && <p className="text-caption text-muted">Version {about.data.version}</p>}
     </div>
   );

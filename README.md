@@ -84,6 +84,10 @@ Jira is built for organisations of every size. A company with ten or twenty peop
 - Notifications when an issue is assigned to you, changes status or gets a comment.
 - An activity page that shows who did what.
 
+**For visitors**
+
+- A public start page, a [privacy policy](https://deccan-deck.vercel.app/privacy) and [terms and conditions](https://deccan-deck.vercel.app/terms). They say what is stored, who can see it and how to have it deleted.
+
 **Planning**
 
 - A home page with your open, overdue and upcoming work from every project.
@@ -219,6 +223,8 @@ npm start --prefix server
 In `server/.env`, set `NODE_ENV` to `production`, `MONGODB_URI` to your own database and `CLIENT_URL` to the address people will open. That address needs HTTPS, because browsers don't send the login cookie without it.
 
 The data then stays on your server. DeccanDeck only contacts GitHub, and only if you use the import.
+
+The privacy policy and the terms are written for my site. Before people use your copy, replace them with your own in `client/src/features/public/LegalPages.jsx`.
 
 If you prefer Docker, the [docker](docker/README.md) folder has an optional setup with the website, the server and MongoDB. It has not been built or run yet.
 

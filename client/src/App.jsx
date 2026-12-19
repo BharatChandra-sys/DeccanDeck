@@ -1,9 +1,8 @@
-import { Link, Route, Routes } from 'react-router';
+import { Route, Routes } from 'react-router';
 import { AppLayout } from './components/AppLayout.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { Notification } from './components/Notification.jsx';
 import { OfflineBanner } from './components/OfflineBanner.jsx';
-import { buttonClass } from './components/ui.jsx';
 import {
   AccountLayout,
   AppearancePage,
@@ -44,20 +43,10 @@ import {
   LabelsPage,
   SettingsLayout,
 } from './features/projects/SettingsPages.jsx';
-import { useTitle } from './services/useTitle.js';
-
-function NotFound() {
-  useTitle('Page not found');
-  return (
-    <div className="max-w-3xl space-y-4">
-      <h1 className="text-page">Page not found</h1>
-      <p className="text-small text-muted">The address may be wrong, or the page was moved.</p>
-      <Link to="/" className={buttonClass('secondary')}>
-        Go to Home
-      </Link>
-    </div>
-  );
-}
+import { PrivacyPage, TermsPage } from './features/public/LegalPages.jsx';
+import { NotFoundPage } from './features/public/NotFoundPage.jsx';
+import { PublicLayout } from './features/public/PublicLayout.jsx';
+import { WelcomePage } from './features/public/WelcomePage.jsx';
 
 export function App() {
   return (
@@ -68,8 +57,14 @@ export function App() {
         <Route path="/login" element={<AuthPage key="login" mode="login" />} />
         <Route path="/register" element={<AuthPage key="register" mode="register" />} />
         <Route path="/join" element={<JoinPage />} />
+        <Route element={<PublicLayout />}>
+          <Route index element={<WelcomePage />} />
+          <Route path="/privacy" element={<PrivacyPage />} />
+          <Route path="/terms" element={<TermsPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
         <Route element={<AppLayout />}>
-          <Route index element={<HomePage />} />
+          <Route path="/home" element={<HomePage />} />
           <Route path="/my-issues" element={<MyIssuesPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
           <Route path="/search" element={<SearchPage />} />
@@ -107,7 +102,6 @@ export function App() {
               <Route path="archive" element={<ArchivePage />} />
             </Route>
           </Route>
-          <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
     </ErrorBoundary>

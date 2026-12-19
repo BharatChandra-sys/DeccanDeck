@@ -57,6 +57,10 @@
 /* The only text sizes in the app. Tailwind's own scale is switched off. */
 @theme {
   --text-*: initial;
+  --text-display: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  --text-display--line-height: 1.12;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.025em;
   --text-page: 1.5rem;
   --text-page--line-height: 2rem;
   --text-page--font-weight: 600;
@@ -119,6 +123,65 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+}
+
+/* The 404 page: a bug walks past the numbers and a magnifying glass never catches it. */
+.lost-bug {
+  transform: translateX(400px);
+  animation: lost-walk 14s linear infinite;
+}
+.lost-bug-turn {
+  animation: lost-turn 14s step-end infinite;
+}
+.lost-leg {
+  transform-box: fill-box;
+  transform-origin: top;
+  animation: lost-step 0.28s ease-in-out infinite alternate;
+}
+.lost-leg-late {
+  animation-delay: -0.28s;
+}
+.lost-glass {
+  transform: translateX(290px);
+  animation: lost-search 14s ease-in-out infinite;
+}
+.lost-glass-bob {
+  animation: lost-bob 1.8s ease-in-out infinite alternate;
+}
+.lost-digit {
+  animation: lost-drop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  animation-delay: calc(var(--order) * 110ms);
+}
+@keyframes lost-walk {
+  0%, 100% { transform: translateX(50px); }
+  22% { transform: translateX(255px); }
+  27% { transform: translateX(255px); }
+  47%, 50% { transform: translateX(510px); }
+  97% { transform: translateX(50px); }
+}
+@keyframes lost-turn {
+  0% { transform: scaleX(1); }
+  50% { transform: scaleX(-1); }
+  99% { transform: scaleX(1); }
+}
+@keyframes lost-step {
+  from { transform: skewX(-14deg); }
+  to { transform: skewX(14deg); }
+}
+@keyframes lost-search {
+  0%, 100% { transform: translateX(150px); }
+  12% { transform: translateX(60px); }
+  34% { transform: translateX(205px); }
+  56% { transform: translateX(440px); }
+  70% { transform: translateX(420px); }
+  94% { transform: translateX(130px); }
+}
+@keyframes lost-bob {
+  from { transform: translateY(3px); }
+  to { transform: translateY(-5px); }
+}
+@keyframes lost-drop {
+  from { transform: translateY(-40px); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
