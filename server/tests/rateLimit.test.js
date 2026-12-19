@@ -30,7 +30,7 @@ describe('request limits', () => {
     const logIn = (email) =>
       request(app)
         .post('/api/auth/login')
-        .set('X-Requested-With', 'DeccanDesk')
+        .set('X-Requested-With', 'DeccanDeck')
         .send({ email, password: 'wrong' });
 
     const statuses = await repeat(11, () => logIn('target@example.com'));

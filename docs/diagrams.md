@@ -1,6 +1,6 @@
 # Diagrams
 
-These diagrams show how DeccanDesk is used, what it stores and how its parts work together. They are drawn from the code. GitHub shows them as pictures.
+These diagrams show how DeccanDeck is used, what it stores and how its parts work together. They are drawn from the code. GitHub shows them as pictures.
 
 1. [Use cases](#1-use-cases)
 2. [Issue states](#2-issue-states)
@@ -21,7 +21,7 @@ flowchart LR
     admin([Admin])
     owner([Owner])
 
-    subgraph DeccanDesk
+    subgraph DeccanDeck
         read(Read issues, reports and activity)
         report(Report and edit issues)
         comment(Comment on issues)
@@ -203,7 +203,7 @@ Each person connects their own GitHub account, so they can only import what they
 %%{init: {"theme": "neutral"}}%%
 sequenceDiagram
     actor Admin
-    participant App as DeccanDesk
+    participant App as DeccanDeck
     participant GitHub
     participant DB as MongoDB
 
@@ -223,7 +223,7 @@ sequenceDiagram
     end
 ```
 
-DeccanDesk only reads from GitHub. A change on GitHub never moves an issue to another status here.
+DeccanDeck only reads from GitHub. A change on GitHub never moves an issue to another status here.
 
 ## 6. Deployment
 

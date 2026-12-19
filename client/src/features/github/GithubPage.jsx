@@ -290,7 +290,7 @@ function Following({ project, canManage }) {
         {(items) =>
           items.length === 0 ? (
             <p className="mt-3 text-small text-muted">
-              No repositories yet. After you import an issue, DeccanDesk keeps checking it for
+              No repositories yet. After you import an issue, DeccanDeck keeps checking it for
               changes.
             </p>
           ) : (

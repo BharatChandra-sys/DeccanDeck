@@ -1,10 +1,10 @@
-<img src="client/public/favicon.svg" alt="DeccanDesk logo" width="72">
+<img src="client/public/favicon.svg" alt="DeccanDeck logo" width="72">
 
-# DeccanDesk
+# DeccanDeck
 
 **Bug and issue management for small companies that need what Jira does, without its cost or setup.**
 
-DeccanDesk takes a bug from the first report to a checked fix. It brings together problems the team reports and issues from its GitHub repositories, gives each one an owner, and keeps the full history.
+DeccanDeck takes a bug from the first report to a checked fix. It brings together problems the team reports and issues from its GitHub repositories, gives each one an owner, and keeps the full history.
 
 [Architecture](docs/architecture.md) | [Diagrams](docs/diagrams.md) | [API](docs/API.md) | [Security](docs/security.md) | [Putting it online](docs/deployment.md) | [Backup and restore](docs/backup-recovery.md) | [Testing](TESTING.md) | [How Code0 was used](AI_USAGE.md) | [Changelog](CHANGELOG.md)
 
@@ -28,9 +28,9 @@ This is what usually goes wrong:
 
 A shared spreadsheet helps for a while, but anyone can change or delete a row and nobody will know. Large tools solve this, but they cost more with every person and take time to set up.
 
-DeccanDesk is for the companies in between. They can install it on their own server, collect every problem in one place, and follow each one until the fix has been checked.
+DeccanDeck is for the companies in between. They can install it on their own server, collect every problem in one place, and follow each one until the fix has been checked.
 
-## How DeccanDesk solves it
+## How DeccanDeck solves it
 
 1. **Collect.** Report a bug in the app, or import issues from a GitHub repository.
 2. **Decide.** Set how serious it is, how urgent it is, who fixes it and by when.
@@ -41,10 +41,10 @@ DeccanDesk is for the companies in between. They can install it on their own ser
 
 Jira is built for organisations of every size. A company with ten or twenty people often uses a small part of it, but pays for each person and needs someone to set it up.
 
-| What a small company needs | What DeccanDesk does |
+| What a small company needs | What DeccanDeck does |
 |---|---|
 | A cost that doesn't grow with the team | The code is free to use under the MIT licence. There is no charge per person, only the cost of hosting |
-| Room for all its records | DeccanDesk sets no limit on people, projects or issues. How much it can hold depends on the size of your database |
+| Room for all its records | DeccanDeck sets no limit on people, projects or issues. How much it can hold depends on the size of your database |
 | To start on the first day | One fixed workflow and ready-made roles. Create the organisation, send the invite links and start |
 | Control over its own data | It can run completely on your own server and database, and makes backups you can restore |
 | Records that can be trusted | Every change is kept with the person and the time. Edited comments keep their earlier versions |
@@ -53,7 +53,7 @@ Jira is built for organisations of every size. A company with ten or twenty peop
 
 **An example.** A software company with 12 people looks after websites for five shops. Each shop is one project. Support staff report problems, the team lead decides what is urgent, developers see their work from all five shops on one page, and each shop owner can follow their own project as a viewer.
 
-**When Jira is the better choice.** DeccanDesk has no sprints, custom workflows, time tracking or add-ons. A company that depends on those should use Jira.
+**When Jira is the better choice.** DeccanDeck has no sprints, custom workflows, time tracking or add-ons. A company that depends on those should use Jira.
 
 ## Features
 
@@ -174,7 +174,7 @@ Copy `server/.env.example` to `server/.env` and fill in these two:
 
 | Setting | What to put |
 |---|---|
-| `MONGODB_URI` | Your Atlas connection string, with `/deccandesk` before the `?` |
+| `MONGODB_URI` | Your Atlas connection string, with `/deccandeck` before the `?` |
 | `JWT_SECRET` | A random string of at least 32 characters |
 
 This prints a good secret:
@@ -207,7 +207,7 @@ Open http://localhost:5174, register an account and create a project.
 
 One computer can run everything. The server also delivers the website, so nothing else has to be hosted.
 
-You need Node.js and MongoDB. The tests run on MongoDB 8. It has to run as a [replica set](https://www.mongodb.com/docs/manual/tutorial/convert-standalone-to-replica-set/), even if it is a single computer, because DeccanDesk saves related changes in transactions.
+You need Node.js and MongoDB. The tests run on MongoDB 8. It has to run as a [replica set](https://www.mongodb.com/docs/manual/tutorial/convert-standalone-to-replica-set/), even if it is a single computer, because DeccanDeck saves related changes in transactions.
 
 ```bash
 npm ci --prefix client
@@ -218,7 +218,7 @@ npm start --prefix server
 
 In `server/.env`, set `NODE_ENV` to `production`, `MONGODB_URI` to your own database and `CLIENT_URL` to the address people will open. That address needs HTTPS, because browsers don't send the login cookie without it.
 
-The data then stays on your server. DeccanDesk only contacts GitHub, and only if you use the import.
+The data then stays on your server. DeccanDeck only contacts GitHub, and only if you use the import.
 
 ### GitHub sign-in (optional)
 
@@ -238,7 +238,7 @@ cd server
 npm test
 ```
 
-There are 220 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't. GitHub also runs them, and builds the website, after every push to `main`.
+There are 221 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't. GitHub also runs them, and builds the website, after every push to `main`.
 
 ## AI development experience
 
@@ -266,4 +266,4 @@ Two AI tools were used. **Claude Code** wrote most of the code, the tests and th
 
 ## License
 
-DeccanDesk is released under the [MIT License](LICENSE). You can use, change and share it, also in a company, as long as you keep the licence text.
+DeccanDeck is released under the [MIT License](LICENSE). You can use, change and share it, also in a company, as long as you keep the licence text.

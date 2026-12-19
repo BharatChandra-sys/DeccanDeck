@@ -7,11 +7,14 @@ import { createGunzip, createGzip } from 'node:zlib';
 import mongoose from 'mongoose';
 
 const { EJSON } = mongoose.mongo.BSON;
-const FORMAT = 'deccandesk-backup';
-const FILE_NAME = /^deccandesk-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.backup\.gz$/;
+const FORMAT = 'deccandeck-backup';
+// Backups made before the project was renamed can still be used.
+const OLD_FORMAT = 'deccandesk-backup';
+const FILE_NAME = /^deccande[cs]k-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z\.backup\.gz$/;
 const MIN_FREE_BYTES = 200 * 1024 * 1024;
 const BATCH_SIZE = 500;
 
+const dateIn = (name) => name.slice(name.indexOf('-') + 1);
 const line = (value) => `${EJSON.stringify(value, { relaxed: false })}\n`;
 
 async function collectionNames(db) {
@@ -64,7 +67,7 @@ export async function checkBackup(file) {
   try {
     for await (const entry of readLines(file)) {
       if (!header) {
-        if (entry.format !== FORMAT) throw new Error('This is not a DeccanDesk backup.');
+        if (![FORMAT, OLD_FORMAT].includes(entry.format)) throw new Error('This is not a DeccanDeck backup.');
         header = entry;
       } else if (entry.end) {
         totals = entry.counts;
@@ -90,8 +93,7 @@ export async function listBackups(directory) {
   });
   return names
     .filter((name) => FILE_NAME.test(name))
-    .sort()
-    .reverse()
+    .sort((a, b) => dateIn(b).localeCompare(dateIn(a)))
     .map((name) => path.join(directory, name));
 }
 
@@ -103,7 +105,7 @@ export async function createBackup(connection, { directory, keep, minFreeBytes =
   }
 
   const createdAt = new Date();
-  const name = `deccandesk-${createdAt.toISOString().replace(/[:.]/g, '-')}.backup.gz`;
+  const name = `deccandeck-${createdAt.toISOString().replace(/[:.]/g, '-')}.backup.gz`;
   const file = path.join(directory, name);
   const unfinished = `${file}.part`;
   let counts;

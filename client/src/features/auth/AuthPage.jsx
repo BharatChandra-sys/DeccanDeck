@@ -11,7 +11,7 @@ import { useAbout, useMe, useSignIn } from './authQueries.js';
 
 const MODES = {
   login: {
-    title: 'Log in to DeccanDesk',
+    title: 'Log in to DeccanDeck',
     action: 'Log in',
     other: { text: 'New here?', link: 'Create an account', to: '/register' },
   },

@@ -5,9 +5,9 @@ cd server
 npm test
 ```
 
-There are **220 tests** in 15 files.
+There are **221 tests** in 15 files.
 
-The last full run was on 19 December 2026, and all 220 passed.
+The last full run was on 19 December 2026, and all 221 passed.
 
 Each test file starts its own database. On a computer with little free memory, run `npx vitest run --maxWorkers=2` so that they don't all start at once.
 
@@ -85,7 +85,7 @@ GitHub is simulated in the tests, so they don't need an internet connection to G
 - A sign-in can't be reused or finished in another browser
 - Someone who loses access on GitHub can no longer import from that repository
 
-**Backups and log files** (`backup.test.js`, 6 tests, and `logFile.test.js`, 2 tests)
+**Backups and log files** (`backup.test.js`, 7 tests, and `logFile.test.js`, 2 tests)
 - A restored database has every record, with the same IDs and dates
 - Damaged or incomplete files are recognised
 - A restore never overwrites existing data

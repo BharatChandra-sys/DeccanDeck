@@ -58,7 +58,7 @@ async function saveUser(user) {
     throw new AppError(
       409,
       'GITHUB_ALREADY_CONNECTED',
-      'This GitHub account is connected to another DeccanDesk account.',
+      'This GitHub account is connected to another DeccanDeck account.',
     );
   }
 }

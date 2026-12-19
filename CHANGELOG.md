@@ -2,6 +2,11 @@
 
 Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
 
+## 1.3.3 (19 December 2026)
+
+### Changed
+- The project is called DeccanDeck everywhere, the same as its repository and address. It was DeccanDesk before. Everyone has to log in once more, and older backups can still be restored
+
 ## 1.3.2 (19 December 2026)
 
 ### Fixed

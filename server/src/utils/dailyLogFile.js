@@ -2,7 +2,7 @@ import { readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import pino from 'pino';
 
-const FILE_NAME = /^deccandesk-(\d{4}-\d{2}-\d{2})\.log$/;
+const FILE_NAME = /^deccande[cs]k-(\d{4}-\d{2}-\d{2})\.log$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const dayOf = (time) => new Date(time).toISOString().slice(0, 10);
 
@@ -28,7 +28,7 @@ export function dailyLogFile({ directory, keepDays, now = Date.now }) {
     day = dayOf(now());
     try {
       file?.end();
-      const dest = path.join(directory, `deccandesk-${day}.log`);
+      const dest = path.join(directory, `deccandeck-${day}.log`);
       file = pino.destination({ dest, mkdir: true, sync: true });
       file.on('error', giveUpForToday);
       deleteOldFiles();

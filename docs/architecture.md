@@ -1,4 +1,4 @@
-# How DeccanDesk is put together
+# How DeccanDeck is put together
 
 A React app, one Express server and one MongoDB database. I didn't split it into services because a project this size doesn't need it.
 
@@ -84,9 +84,9 @@ When something behaves wrongly, the service is usually the place to look first.
 
 **Archive, not delete.** An archived project or issue can still be read, but not changed. It can be restored later.
 
-**GitHub is only read.** Issues are copied into DeccanDesk, and later changes to their text are copied too. If the team has edited the text here, their version is kept. The status is never changed by GitHub, because that is the team's decision.
+**GitHub is only read.** Issues are copied into DeccanDeck, and later changes to their text are copied too. If the team has edited the text here, their version is kept. The status is never changed by GitHub, because that is the team's decision.
 
-**Asking GitHub for changes.** DeccanDesk checks while someone has the project open, at most once every 10 minutes for each repository. GitHub could also tell us about changes, but that needs a public address and wouldn't work on a developer's computer.
+**Asking GitHub for changes.** DeccanDeck checks while someone has the project open, at most once every 10 minutes for each repository. GitHub could also tell us about changes, but that needs a public address and wouldn't work on a developer's computer.
 
 **Backups are made by the server.** It uses the database connection it already has, so no extra program has to be installed.
 

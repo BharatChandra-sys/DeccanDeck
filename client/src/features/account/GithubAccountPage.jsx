@@ -25,7 +25,7 @@ function NotConnected() {
   return (
     <>
       <p className="text-small text-muted">
-        Connect your GitHub account to import issues from your private repositories. DeccanDesk can
+        Connect your GitHub account to import issues from your private repositories. DeccanDeck can
         only read. It never changes anything on GitHub.
       </p>
       <ErrorMessage error={connect.error} />
@@ -56,10 +56,10 @@ function Connected({ connection }) {
     <>
       <p className="text-small">
         Connected as <span className="font-medium wrap-anywhere">{login}</span>.{' '}
-        <span className="text-muted">DeccanDesk can only read your repositories.</span>
+        <span className="text-muted">DeccanDeck can only read your repositories.</span>
       </p>
       <div>
-        <h3 className="text-card">Repositories DeccanDesk can read</h3>
+        <h3 className="text-card">Repositories DeccanDeck can read</h3>
         {checkedAt && (
           <p className="text-small text-muted">
             List loaded <TimeAgo value={checkedAt} />

@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 
-const COOKIE = 'deccandesk_github';
+const COOKIE = 'deccandeck_github';
 const AUDIENCE = 'github-sign-in';
 const LIFETIME_SECONDS = 10 * 60;
 

@@ -29,7 +29,7 @@ beforeAll(startTestDatabase);
 afterAll(stopTestDatabase);
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), 'deccandesk-backup-'));
+  directory = await mkdtemp(path.join(tmpdir(), 'deccandeck-backup-'));
   await Promise.all([User, Project, Issue].map((model) => model.deleteMany({})));
   await targetDb().dropDatabase();
   const owner = await createTestUser('Owner');
@@ -91,6 +91,18 @@ describe('backup and restore', () => {
     for (let count = 0; count < 4; count += 1) files.push((await backup({ keep: 2 })).file);
     expect(await listBackups(directory)).toEqual([files[3], files[2]]);
     expect(await readdir(directory)).toContain('notes.txt');
+  });
+
+  it('still uses backups made under the old name, and deletes the oldest first', async () => {
+    const { file } = await backup();
+    const oldName = 'deccandesk-2026-12-01T10-00-00-000Z.backup.gz';
+    const text = gunzipSync(await readFile(file)).toString();
+    const oldFile = path.join(directory, oldName);
+    await writeFile(oldFile, gzipSync(text.replace('deccandeck-backup', 'deccandesk-backup')));
+    expect(await listBackups(directory)).toEqual([file, oldFile]);
+    expect(await restore(oldFile)).toEqual((await checkBackup(file)).counts);
+    const { file: newest } = await backup({ keep: 2 });
+    expect(await listBackups(directory)).toEqual([newest, file]);
   });
 
   it('keeps old backups and leaves nothing half-written when a backup fails', async () => {

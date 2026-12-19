@@ -30,8 +30,8 @@ function setting(key, attribute, choices) {
   };
 }
 
-const theme = setting('deccandesk-theme', 'theme', THEMES);
-const accent = setting('deccandesk-accent', 'accent', ACCENTS);
+const theme = setting('deccandeck-theme', 'theme', THEMES);
+const accent = setting('deccandeck-accent', 'accent', ACCENTS);
 
 export const getTheme = theme.get;
 export const saveTheme = theme.save;

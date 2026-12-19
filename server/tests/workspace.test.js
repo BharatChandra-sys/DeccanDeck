@@ -280,7 +280,7 @@ describe('reports', () => {
 
 describe('account', () => {
   const send = (agent, method, url, body) =>
-    agent[method](`/api/auth${url}`).set('X-Requested-With', 'DeccanDesk').send(body);
+    agent[method](`/api/auth${url}`).set('X-Requested-With', 'DeccanDeck').send(body);
 
   it('changes the name, but not the email', async () => {
     expect((await member.patch('/auth/me', { name: 'New Name' })).body.data.user.name).toBe('New Name');

@@ -7,7 +7,7 @@ import { dailyLogFile } from '../src/utils/dailyLogFile.js';
 let directory;
 
 beforeEach(async () => {
-  directory = await mkdtemp(path.join(tmpdir(), 'deccandesk-logs-'));
+  directory = await mkdtemp(path.join(tmpdir(), 'deccandeck-logs-'));
 });
 
 afterEach(async () => {
@@ -18,7 +18,8 @@ afterEach(async () => {
 describe('daily log files', () => {
   it('starts a new file each day and deletes the oldest ones', async () => {
     let time = Date.parse('2026-12-17T10:00:00Z');
-    await writeFile(path.join(directory, 'deccandesk-2026-12-01.log'), 'old\n');
+    await writeFile(path.join(directory, 'deccandeck-2026-12-01.log'), 'old\n');
+    await writeFile(path.join(directory, 'deccandesk-2026-12-02.log'), 'old name\n');
     await writeFile(path.join(directory, 'notes.log'), 'mine\n');
     const log = dailyLogFile({ directory, keepDays: 2, now: () => time });
 
@@ -28,11 +29,11 @@ describe('daily log files', () => {
     log.write('third\n');
 
     expect((await readdir(directory)).sort()).toEqual([
-      'deccandesk-2026-12-17.log',
-      'deccandesk-2026-12-18.log',
+      'deccandeck-2026-12-17.log',
+      'deccandeck-2026-12-18.log',
       'notes.log',
     ]);
-    const read = (day) => readFile(path.join(directory, `deccandesk-${day}.log`), 'utf8');
+    const read = (day) => readFile(path.join(directory, `deccandeck-${day}.log`), 'utf8');
     expect(await read('2026-12-17')).toBe('first\nsecond\n');
     expect(await read('2026-12-18')).toBe('third\n');
   });

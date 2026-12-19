@@ -14,9 +14,9 @@ const clientUrl = settings.match(/^CLIENT_URL=["']?([^"'\s]+)/m)?.[1] ?? 'http:/
 const addresses = [...new Set([clientUrl, ...process.argv.slice(2)].map((url) => new URL(url).origin))];
 
 const manifest = {
-  name: `DeccanDesk ${randomBytes(2).toString('hex')}`,
+  name: `DeccanDeck ${randomBytes(2).toString('hex')}`,
   url: addresses.at(-1),
-  description: 'Sign in to DeccanDesk and bring in issues from your repositories. Read only.',
+  description: 'Sign in to DeccanDeck and bring in issues from your repositories. Read only.',
   redirect_url: `${here}/done`,
   callback_urls: addresses.map((address) => `${address}/api/auth/github/callback`),
   setup_url: `${addresses.at(-1)}/account/github?result=installed`,
@@ -28,10 +28,10 @@ const manifest = {
 const escapeHtml = (text) =>
   text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`);
 
-const page = (content) => `<!doctype html><meta charset="utf-8"><title>DeccanDesk and GitHub</title>
+const page = (content) => `<!doctype html><meta charset="utf-8"><title>DeccanDeck and GitHub</title>
 <body style="font:16px/1.6 system-ui;max-width:36rem;margin:4rem auto;padding:0 1rem">${content}`;
 
-const start = page(`<h1>Register DeccanDesk on GitHub</h1>
+const start = page(`<h1>Register DeccanDeck on GitHub</h1>
 <p>GitHub will show the app's name, which you can change, and a button to create it.</p>
 <p>It can read issues in repositories you choose, and the email of people who sign in. It cannot change anything.</p>
 <form method="post" action="https://github.com/settings/apps/new?state=${state}">

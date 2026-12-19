@@ -54,7 +54,7 @@ function PersonField({ project, error }) {
       hint={
         project.organisationId
           ? 'They have to be in the organisation first.'
-          : 'They need a DeccanDesk account first.'
+          : 'They need a DeccanDeck account first.'
       }
       error={error}
     />

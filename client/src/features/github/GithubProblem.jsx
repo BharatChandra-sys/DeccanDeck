@@ -4,7 +4,7 @@ const PROBLEMS = {
   GITHUB_EMAIL_MISSING: 'Verify your main email on GitHub first, then try again.',
   GITHUB_SIGN_IN_EXPIRED: 'That took too long, so the GitHub sign-in expired. Please try again.',
   GITHUB_CANCELLED: 'You cancelled on GitHub, so nothing was changed.',
-  GITHUB_ALREADY_CONNECTED: 'This GitHub account is already connected to another DeccanDesk account.',
+  GITHUB_ALREADY_CONNECTED: 'This GitHub account is already connected to another DeccanDeck account.',
   GITHUB_OTHER_ACCOUNT:
     'You are signed in to a different GitHub account than the one connected here. Switch accounts on GitHub, or disconnect first.',
   UNAUTHENTICATED: 'You were logged out in the meantime. Please try connecting again.',

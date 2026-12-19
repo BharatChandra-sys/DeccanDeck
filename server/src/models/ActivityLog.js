@@ -14,7 +14,7 @@ const activityLogSchema = new mongoose.Schema(
         return !/^(PROJECT|MEMBER)_/.test(this.action);
       },
     },
-    // Changes that came from GitHub have no DeccanDesk user behind them.
+    // Changes that came from GitHub have no DeccanDeck user behind them.
     actor: {
       type: ObjectId,
       ref: 'User',

@@ -36,7 +36,7 @@ export function AppLayout() {
   if (me.isError) {
     return (
       <main className="mx-auto max-w-xl px-4 py-16">
-        <h1 className="mb-4 text-page">DeccanDesk did not load</h1>
+        <h1 className="mb-4 text-page">DeccanDeck did not load</h1>
         <ErrorMessage error={me.error} onRetry={me.refetch} />
       </main>
     );

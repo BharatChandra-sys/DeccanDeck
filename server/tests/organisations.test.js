@@ -65,7 +65,7 @@ describe('inviting people', () => {
   it('shows who the link is for without a login, but not after it is cancelled', async () => {
     const { token, invite: created } = (await invite(admin)).body.data;
     const read = () =>
-      request(app).post('/api/invites/read').set('X-Requested-With', 'DeccanDesk').send({ token });
+      request(app).post('/api/invites/read').set('X-Requested-With', 'DeccanDeck').send({ token });
     expect((await read()).body.data.invite).toMatchObject({ organisation: 'Deccan Works' });
     expect((await admin.delete(`${path}/invites/${created.id}`)).status).toBe(200);
     expect((await read()).status).toBe(404);

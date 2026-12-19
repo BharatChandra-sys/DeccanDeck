@@ -1,6 +1,6 @@
 # Backup and restore
 
-DeccanDesk makes its own backups. You don't need to install any other program.
+DeccanDeck makes its own backups. You don't need to install any other program.
 
 ## Automatic backups
 
@@ -34,7 +34,7 @@ A restore is refused if the database already has data, so it can't overwrite any
 1. Stop the server.
 2. Run `npm run backup:list` and choose a file.
 3. Run `npm run backup:check -- <file>`.
-4. Restore it under a new name, for example `npm run backup:restore -- <file> deccandesk_restored`.
+4. Restore it under a new name, for example `npm run backup:restore -- <file> deccandeck_restored`.
 5. In `server/.env`, change the database name in `MONGODB_URI` to the new name.
 6. Start the server. It creates the indexes again.
 7. Log in, open a few projects, and check that the members and issues are there.

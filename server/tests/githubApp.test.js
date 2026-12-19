@@ -69,7 +69,7 @@ async function fakeGithub(input, { method, headers, body }) {
 }
 
 const send = (browser, method, path, body) =>
-  browser[method](`/api${path}`).set('X-Requested-With', 'DeccanDesk').send(body);
+  browser[method](`/api${path}`).set('X-Requested-With', 'DeccanDeck').send(body);
 
 async function register(email) {
   const browser = request.agent(app);
@@ -190,7 +190,7 @@ describe('connecting an existing account', () => {
     expect(await User.countDocuments({ 'github.id': 77 })).toBe(0);
   });
 
-  it('allows one DeccanDesk account per GitHub account', async () => {
+  it('allows one DeccanDeck account per GitHub account', async () => {
     await goThroughGithub(await register('one@example.com'), { start: 'connect' });
     const page = await goThroughGithub(await register('two@example.com'), { start: 'connect' });
     expect(page.searchParams.get('problem')).toBe('GITHUB_ALREADY_CONNECTED');

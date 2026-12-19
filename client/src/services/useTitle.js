@@ -2,6 +2,6 @@ import { useEffect } from 'react';
 
 export function useTitle(title) {
   useEffect(() => {
-    if (title) document.title = `${title} - DeccanDesk`;
+    if (title) document.title = `${title} - DeccanDeck`;
   }, [title]);
 }

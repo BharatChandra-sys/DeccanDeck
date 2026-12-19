@@ -1,6 +1,6 @@
 # Security
 
-What DeccanDesk protects against, and what it doesn't.
+What DeccanDeck protects against, and what it doesn't.
 
 ## Passwords
 
@@ -16,12 +16,12 @@ Each user has a session version, and the token carries a copy of it. Every reque
 
 ## Requests from other sites
 
-A different website could try to send a request using your cookie. Two things stop that: the cookie is `SameSite=Strict`, and every request that changes something must have the header `X-Requested-With: DeccanDesk`. Another site can't add that header unless our CORS settings allow it, and they only allow `CLIENT_URL`.
+A different website could try to send a request using your cookie. Two things stop that: the cookie is `SameSite=Strict`, and every request that changes something must have the header `X-Requested-With: DeccanDeck`. Another site can't add that header unless our CORS settings allow it, and they only allow `CLIENT_URL`.
 
 ## Signing in with GitHub
 
 - The sign-in can only be finished in the browser that started it, within 10 minutes.
-- An account is recognised by its GitHub ID. If the email already belongs to a DeccanDesk account, you have to log in with your password before you can connect GitHub. Otherwise someone could take over an account through a matching email.
+- An account is recognised by its GitHub ID. If the email already belongs to a DeccanDeck account, you have to log in with your password before you can connect GitHub. Otherwise someone could take over an account through a matching email.
 - GitHub's sign-in token is used once, then given back to GitHub. It is never stored.
 - The GitHub App can only read. It asks for issues, basic repository details and the email address.
 - Before someone searches or imports from a private repository, the server asks GitHub whether they still have access.

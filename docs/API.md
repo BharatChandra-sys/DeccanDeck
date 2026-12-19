@@ -5,7 +5,7 @@ Runs at `http://localhost:5000` by default.
 Every POST, PATCH and DELETE under `/api` needs this header:
 
 ```
-X-Requested-With: DeccanDesk
+X-Requested-With: DeccanDeck
 ```
 
 Logging in sets a cookie. Postman and browsers send it back on their own.

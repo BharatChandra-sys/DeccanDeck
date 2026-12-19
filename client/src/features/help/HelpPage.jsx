@@ -26,7 +26,7 @@ const QUESTIONS = [
     'They create an account first. Then open Members in your project and add their email. If the project belongs to an organisation, they have to join the organisation first.',
   ],
   [
-    'How do I bring my company into DeccanDesk?',
+    'How do I bring my company into DeccanDeck?',
     'Open Organisations and create one. Then create an invite link for each person under Invites and send it to them. When you create a project, choose the organisation it belongs to.',
   ],
   [

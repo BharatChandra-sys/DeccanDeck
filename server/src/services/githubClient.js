@@ -12,7 +12,7 @@ const repoNotFound = () =>
   new AppError(
     404,
     'GITHUB_REPO_NOT_FOUND',
-    'DeccanDesk cannot find a repository with that name. Check the spelling, or connect GitHub if it is private.',
+    'DeccanDeck cannot find a repository with that name. Check the spelling, or connect GitHub if it is private.',
   );
 
 function limitReached(headers) {
@@ -29,7 +29,7 @@ const accessLost = () =>
   new AppError(
     403,
     'GITHUB_ACCESS_LOST',
-    'DeccanDesk no longer has access to this repository on GitHub. Connect it again to continue.',
+    'DeccanDeck no longer has access to this repository on GitHub. Connect it again to continue.',
   );
 
 const isLimit = ({ status, headers }) =>

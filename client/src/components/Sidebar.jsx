@@ -30,7 +30,7 @@ export function Brand() {
   return (
     <Link to="/" className="inline-flex min-h-8 items-center gap-2.5 text-card">
       <Logo />
-      DeccanDesk
+      DeccanDeck
     </Link>
   );
 }
