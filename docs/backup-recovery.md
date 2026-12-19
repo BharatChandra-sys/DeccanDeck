@@ -46,6 +46,11 @@ Anything saved after the backup was made is lost. With the default settings, tha
 - They contain names, emails and password hashes, and they are not encrypted. Keep them private. Git ignores the `backups` folder.
 - Copy them to another place as well. If the only copy is on the server, one broken disk takes everything.
 - On a free Render server, files are lost at every restart. Run `npm run backup` from your own computer instead.
+- Windows can do this every day. Change the folder and run this once in a Command Prompt. The computer has to be on at that time:
+
+```
+schtasks /Create /SC DAILY /ST 20:00 /TN "DeccanDeck backup" /TR "cmd /c cd /d C:\path\to\DeccanDeck\server && npm run backup"
+```
 
 ## What has been tried
 
@@ -56,6 +61,7 @@ Anything saved after the backup was made is lost. With the default settings, tha
 | Restoring into a database that already had data | Refused, as it should be |
 | Using a file that was cut short | Refused, as it should be |
 | Backing up the real Atlas database | Worked, and the file passed the check |
-| Restoring the Atlas backup | Not done yet |
+| Restoring that Atlas backup into a temporary database on another computer, on 19 December 2026 | All 22 records came back identical |
+| Restoring a backup into Atlas itself | Not done yet |
 
 The automated tests in `server/tests/backup.test.js` cover the same steps and also check that IDs and dates come back exactly.

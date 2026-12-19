@@ -2,6 +2,7 @@ import { app } from './app.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
+import { version } from './config/version.js';
 import { startBackupSchedule } from './services/backupSchedule.js';
 
 const RETRY_DELAY_MS = 5000;
@@ -26,7 +27,15 @@ const server = app.listen(env.PORT, (err) => {
     logger.fatal({ err }, 'Server failed to start');
     process.exit(1);
   }
-  logger.info({ port: env.PORT }, 'Server listening');
+  const settings = {
+    version,
+    node: process.version,
+    mode: env.NODE_ENV,
+    port: env.PORT,
+    keepsLogFiles: Boolean(env.LOG_DIR),
+    makesBackups: Boolean(env.BACKUP_DIR),
+  };
+  logger.info(settings, 'Server listening');
 });
 
 server.requestTimeout = REQUEST_TIMEOUT_MS;

@@ -1,6 +1,6 @@
 {
   "name": "deccandeck-server",
-  "version": "1.3.4",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "test": "vitest run",
     "github:setup": "node scripts/github-app.js",
+    "logs": "node scripts/logs.js",
     "backup": "node scripts/backup.js create",
     "backup:list": "node scripts/backup.js list",
     "backup:check": "node scripts/backup.js check",

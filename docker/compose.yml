@@ -1,0 +1,45 @@
+name: deccandeck
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      PORT: 5000
+      MONGODB_URI: mongodb://database:27017/deccandeck?replicaSet=rs0
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET to a random text of at least 32 characters}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:5000}
+      TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:-0}
+      LOG_DIR: /data/logs
+      BACKUP_DIR: /data/backups
+    volumes:
+      - app-data:/data
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # Transactions need a replica set, even with one computer. The health check creates it.
+  database:
+    image: mongo:8
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - database-data:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'database:27017' }] }) } if (!db.hello().isWritablePrimary) quit(1)"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  app-data:
+  database-data:

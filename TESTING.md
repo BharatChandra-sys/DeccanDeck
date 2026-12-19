@@ -5,9 +5,9 @@ cd server
 npm test
 ```
 
-There are **221 tests** in 15 files.
+There are **226 tests** in 16 files.
 
-The last full run was on 19 December 2026, and all 221 passed.
+The last full run was on 19 December 2026, and all 226 passed.
 
 Each test file starts its own database. On a computer with little free memory, run `npx vitest run --maxWorkers=2` so that they don't all start at once.
 
@@ -90,6 +90,10 @@ GitHub is simulated in the tests, so they don't need an internet connection to G
 - Damaged or incomplete files are recognised
 - A restore never overwrites existing data
 
+**Reading the log** (`logReader.test.js`, 5 tests)
+- Errors, slow requests, one request and one person can be found
+- An invalid field is logged by name, never with what was typed
+
 **Serving the built app** (`serveClient.test.js`, 2 tests)
 - Page addresses load the app, and unknown API addresses still give a JSON error
 
@@ -117,7 +121,8 @@ Organisations (version 1.3.0) were tried in Chrome on the same day with two peop
 ## Not tested yet
 
 - Signing in with a real GitHub account and importing from a real private repository
-- Restoring a backup of the real Atlas database
+- Restoring a backup into Atlas itself. A backup of the real Atlas database was restored into a temporary database on another computer
+- The optional Docker setup
 - Losing the database while a request is running
 - Dragging cards on the board in version 1.1.0
 - Many people using it at the same time

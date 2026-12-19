@@ -2,6 +2,14 @@
 
 Versions follow [semantic versioning](https://semver.org). The first number changes when something that worked before stops working the same way, the second when a feature is added, and the third for fixes. Every release has a Git tag, and the Help page shows the version you are running.
 
+## 1.4.0 (19 December 2026)
+
+### Added
+- `npm run logs`, which shows errors, slow requests, or everything about one request or person
+- The log marks requests that take a second or longer, and names the fields of an invalid request
+- A guide for finding out what went wrong
+- An optional Docker setup in its own folder
+
 ## 1.3.4 (19 December 2026)
 
 ### Added

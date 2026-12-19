@@ -59,6 +59,8 @@ export function errorHandler(err, req, res, next) {
 
   const appError = toAppError(err);
   res.locals.errorCode = appError.code;
+  // Only the names. What people typed does not belong in the log.
+  res.locals.invalidFields = appError.details?.map(({ field }) => field).filter(Boolean);
 
   if (appError.status >= 500) {
     logger.error({ err, requestId: req.id, errorCode: appError.code }, 'Request error');

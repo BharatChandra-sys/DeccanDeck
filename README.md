@@ -6,7 +6,7 @@
 
 DeccanDeck takes a bug from the first report to a checked fix. It brings together problems the team reports and issues from its GitHub repositories, gives each one an owner, and keeps the full history.
 
-[Architecture](docs/architecture.md) | [Diagrams](docs/diagrams.md) | [API](docs/API.md) | [Security](docs/security.md) | [Putting it online](docs/deployment.md) | [Backup and restore](docs/backup-recovery.md) | [Testing](TESTING.md) | [How Code0 was used](AI_USAGE.md) | [Changelog](CHANGELOG.md)
+[Architecture](docs/architecture.md) | [Diagrams](docs/diagrams.md) | [API](docs/API.md) | [Security](docs/security.md) | [Putting it online](docs/deployment.md) | [Backup and restore](docs/backup-recovery.md) | [Debugging](docs/debugging.md) | [Testing](TESTING.md) | [How Code0 was used](AI_USAGE.md) | [Changelog](CHANGELOG.md)
 
 Built with MongoDB, Express, React and Node.js.
 
@@ -94,7 +94,7 @@ Jira is built for organisations of every size. A company with ten or twenty peop
 
 - A change and its history are saved together, or not at all.
 - Automatic and manual database backups that can be checked and restored.
-- Log files without passwords or cookies, and an error number on screen that can be found in them.
+- Log files without passwords or cookies. Every error has a number on screen, and `npm run logs` finds it in the log.
 
 ## Screenshots
 
@@ -220,6 +220,8 @@ In `server/.env`, set `NODE_ENV` to `production`, `MONGODB_URI` to your own data
 
 The data then stays on your server. DeccanDeck only contacts GitHub, and only if you use the import.
 
+If you prefer Docker, the [docker](docker/README.md) folder has an optional setup with the website, the server and MongoDB. It has not been built or run yet.
+
 ### GitHub sign-in (optional)
 
 Importing from public repositories works without this step. To sign in with GitHub or use private repositories, register a GitHub App:
@@ -238,7 +240,7 @@ cd server
 npm test
 ```
 
-There are 221 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't. GitHub also runs them, and builds the website, after every push to `main`.
+There are 226 server tests. They use a temporary database, so they never touch yours. The first run downloads MongoDB and can take a few minutes. [Testing](TESTING.md) lists what is covered and what isn't. GitHub also runs them, and builds the website, after every push to `main`.
 
 ## AI development experience
 

@@ -6,7 +6,7 @@ export const loggerOptions = {
   level: env.LOG_LEVEL,
   timestamp: pino.stdTimeFunctions.isoTime,
   redact: {
-    paths: ['password', 'passwordHash', 'token', 'cookie', 'authorization'].flatMap((key) => [
+    paths: ['password', 'passwordHash', 'token', 'tokenHash', 'secret', 'cookie', 'authorization'].flatMap((key) => [
       key,
       `*.${key}`,
       `*.*.${key}`,
