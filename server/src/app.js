@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
@@ -40,9 +41,8 @@ app.use('/api/issues', issueRoutes);
 app.use('/api/me', meRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 
-if (env.NODE_ENV === 'production') {
-  app.use(serveClient(fileURLToPath(new URL('../../client/dist', import.meta.url))));
-}
+const clientFiles = fileURLToPath(new URL('../../client/dist', import.meta.url));
+if (env.NODE_ENV === 'production' && existsSync(clientFiles)) app.use(serveClient(clientFiles));
 
 app.use(notFoundHandler);
 app.use(errorHandler);
